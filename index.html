@@ -1,0 +1,4340 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="kaya-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>بازی گو (Go / Weiqi) — نسخه حرفه‌ای با هوش مصنوعی و آموزش تعاملی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+  <style>
+    :root {
+      --font-main: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* تم ۱: کایا تیره (پیش‌فرض — مدرن، گرم و لوکس) */
+    [data-theme="kaya-dark"] {
+      --bg-app: #0c0e13;
+      --bg-grad-1: radial-gradient(circle at 15% 10%, rgba(229, 169, 60, 0.10), transparent 45%);
+      --bg-grad-2: radial-gradient(circle at 85% 88%, rgba(56, 189, 248, 0.06), transparent 45%);
+      --surface-1: rgba(21, 25, 34, 0.88);
+      --surface-2: rgba(30, 36, 48, 0.92);
+      --surface-3: rgba(42, 50, 66, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(229, 169, 60, 0.38);
+      --text-primary: #f4f6fb;
+      --text-secondary: #a5b0c4;
+      --text-muted: #6e788c;
+      --accent: #e5a93c;
+      --accent-hover: #f2bc57;
+      --accent-soft: rgba(229, 169, 60, 0.15);
+      --accent-contrast: #141007;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --info: #38bdf8;
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.42);
+      --shadow-board: 0 22px 55px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 236, 195, 0.35);
+      --board-wood-1: #dfb16b;
+      --board-wood-2: #cd9b52;
+      --board-wood-3: #bc8940;
+      --board-line: rgba(34, 22, 8, 0.82);
+      --board-coord: rgba(42, 26, 9, 0.74);
+      --board-rim: #7c5624;
+    }
+
+    /* تم ۲: مینیمال ابسیدین (سیاه و سفید معماری / سوئیسی) */
+    [data-theme="minimal-mono"] {
+      --bg-app: #040405;
+      --bg-grad-1: radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.04), transparent 50%);
+      --bg-grad-2: radial-gradient(circle at 80% 100%, rgba(255, 255, 255, 0.03), transparent 50%);
+      --surface-1: rgba(14, 15, 18, 0.95);
+      --surface-2: rgba(23, 25, 30, 0.95);
+      --surface-3: rgba(35, 38, 45, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.42);
+      --text-primary: #ffffff;
+      --text-secondary: #b0b5c0;
+      --text-muted: #6c717d;
+      --accent: #ffffff;
+      --accent-hover: #e4e7ec;
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --accent-contrast: #050505;
+      --emerald: #22c55e;
+      --emerald-soft: rgba(34, 197, 94, 0.16);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.16);
+      --info: #38bdf8;
+      --shadow-card: 0 16px 40px rgba(0, 0, 0, 0.65);
+      --shadow-board: 0 22px 55px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      --board-wood-1: #1c1f26;
+      --board-wood-2: #17191f;
+      --board-wood-3: #13151a;
+      --board-line: rgba(255, 255, 255, 0.28);
+      --board-coord: rgba(255, 255, 255, 0.45);
+      --board-rim: #2d323d;
+    }
+
+    /* تم ۳: کاغذ واشی روشن (کلاسیک روزانه) */
+    [data-theme="washi-light"] {
+      --bg-app: #f3efe6;
+      --bg-grad-1: radial-gradient(circle at 15% 10%, rgba(203, 151, 68, 0.14), transparent 45%);
+      --bg-grad-2: radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.08), transparent 45%);
+      --surface-1: rgba(255, 253, 248, 0.92);
+      --surface-2: rgba(246, 241, 231, 0.95);
+      --surface-3: rgba(235, 228, 213, 0.85);
+      --border-subtle: rgba(45, 34, 18, 0.11);
+      --border-strong: rgba(168, 108, 29, 0.40);
+      --text-primary: #1e1a14;
+      --text-secondary: #5c5346;
+      --text-muted: #8b8070;
+      --accent: #b7741c;
+      --accent-hover: #9c6013;
+      --accent-soft: rgba(183, 116, 28, 0.13);
+      --accent-contrast: #ffffff;
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.13);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --info: #0284c7;
+      --shadow-card: 0 10px 28px rgba(58, 43, 20, 0.09);
+      --shadow-board: 0 18px 44px rgba(64, 42, 12, 0.24), inset 0 1px 0 rgba(255, 244, 218, 0.6);
+      --board-wood-1: #e4b975;
+      --board-wood-2: #d5a65e;
+      --board-wood-3: #c4934a;
+      --board-line: rgba(36, 23, 8, 0.84);
+      --board-coord: rgba(48, 30, 10, 0.72);
+      --board-rim: #8f642b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      min-height: 100dvh;
+      font-family: var(--font-main);
+      font-feature-settings: "ss01";
+      background-color: var(--bg-app);
+      background-image: var(--bg-grad-1), var(--bg-grad-2);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      font-feature-settings: "ss01";
+    }
+
+    /* نوار بالایی */
+    .app-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 14px calc(22px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-stones {
+      width: 36px;
+      height: 36px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-stone-b, .brand-stone-w {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+    }
+
+    .brand-stone-b {
+      top: 2px;
+      right: 2px;
+      background: radial-gradient(circle at 35% 30%, #4b525e, #121418 70%, #050608);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .brand-stone-w {
+      bottom: 1px;
+      left: 1px;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #ece9e1 70%, #c8c2b6);
+      box-shadow: 0 4px 9px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-text h1 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-meta {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background var(--transition), border-color var(--transition), box-shadow var(--transition);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: transparent;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.32);
+    }
+
+    .btn-icon {
+      padding: 7px 9px;
+      min-width: 36px;
+    }
+
+    .btn.active-toggle {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-strong);
+    }
+
+    /* چیدمان اصلی بازی */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+    }
+
+    /* ستون صفحه بازی */
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* کارت‌های وضعیت دو بازیکن */
+    .players-strip {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .player-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-card.active-turn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .player-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .stone-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .stone-avatar.black {
+      background: radial-gradient(circle at 35% 30%, #4e5663, #14171c 68%, #050608);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.45);
+    }
+
+    .stone-avatar.white {
+      background: radial-gradient(circle at 35% 30%, #ffffff, #ebe8df 70%, #c7c0b2);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 3px 7px rgba(0, 0, 0, 0.3);
+    }
+
+    .player-card.active-turn .stone-avatar::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      animation: pulseRing 1.6s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      70% { transform: scale(1.14); opacity: 0; }
+      100% { transform: scale(1.14); opacity: 0; }
+    }
+
+    .player-names {
+      min-width: 0;
+    }
+
+    .player-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .player-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .player-stats {
+      text-align: left;
+      flex-shrink: 0;
+    }
+
+    .stat-captures {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .stat-est {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* نوار موازنه قلمرو */
+    .balance-wrap {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .balance-bar {
+      height: 7px;
+      width: 100%;
+      border-radius: 999px;
+      background: #e5e2d9;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .balance-black {
+      background: linear-gradient(90deg, #161920, #343b48);
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .balance-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+
+    /* قاب تخته گوبان */
+    .board-frame {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 4px;
+      background: var(--board-rim);
+      box-shadow: var(--shadow-board);
+      touch-action: none;
+      user-select: none;
+    }
+
+    #gobanCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: calc(var(--radius-lg) - 3px);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* بنر وضعیت تفکر هوش مصنوعی یا بررسی امتیاز روی تخته */
+    .board-floating-pill {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 14, 19, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border: 1px solid rgba(229, 169, 60, 0.45);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+
+    .board-floating-pill.visible {
+      display: inline-flex;
+    }
+
+    .spinner-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .spinner-dots span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #e5a93c;
+      animation: bounceDot 1s infinite ease-in-out;
+    }
+
+    .spinner-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .spinner-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* نوار تأیید لمس دقیق موبایل (دو مرحله‌ای) */
+    .touch-confirm-bar {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: slideFadeIn 0.16s ease-out;
+    }
+
+    .touch-confirm-bar.visible {
+      display: flex;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .touch-coord-info {
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* نوار ابزار بررسی نهایی قلمرو */
+    .scoring-banner {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .scoring-banner.visible {
+      display: flex;
+    }
+
+    .scoring-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scoring-banner-title {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--accent);
+    }
+
+    .scoring-banner-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* دکمه‌های عملیاتی پایین صفحه بازی */
+    .action-dock {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .dock-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 9px 4px;
+      border-radius: var(--radius-md);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dock-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .dock-btn .dock-icon {
+      font-size: 1.08rem;
+      line-height: 1;
+    }
+
+    .dock-btn.hint-special {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+      color: var(--accent);
+    }
+
+    .dock-btn.active-mode {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+    }
+
+    /* ستون کناری: مربی هوشمند، تنظیمات کمکی، تاریخچه */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (max-width: 960px) {
+      .side-column {
+        max-width: 640px;
+        margin: 0 auto;
+      }
+    }
+
+    .panel-card {
+      background: var(--surface-1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* باکس مربی هوشمند */
+    .coach-box {
+      background: var(--surface-2);
+      border-right: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .coach-headline {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.84rem;
+    }
+
+    .coach-body {
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .hint-candidates {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .hint-candidates.visible {
+      display: flex;
+    }
+
+    .hint-chip {
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .hint-chip:hover {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    /* کلیدهای کمک‌آموزشی و موبایل */
+    .toggles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toggle-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .switch-pill {
+      width: 40px;
+      height: 22px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .switch-pill::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+
+    .switch-pill.on {
+      background: var(--emerald);
+      border-color: transparent;
+    }
+
+    .switch-pill.on::after {
+      transform: translateX(18px);
+    }
+
+    /* تاریخچه حرکات */
+    .history-scroll {
+      max-height: 135px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 2px;
+    }
+
+    .history-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .history-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 99px;
+    }
+
+    .move-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .move-tag.latest {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .dot-b, .dot-w {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-b { background: #111318; border: 1px solid rgba(255, 255, 255, 0.35); }
+    .dot-w { background: #f5f3ed; border: 1px solid rgba(0, 0, 0, 0.3); }
+
+    /* مودال‌ها (بازی جدید، آموزش تعاملی، نتیجه نهایی) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: modalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-card.wide {
+      max-width: 680px;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    /* فرم تنظیمات بازی جدید */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .segmented-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .segmented-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-option {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .seg-option:hover {
+      border-color: var(--border-strong);
+    }
+
+    .seg-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .seg-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .seg-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .levels-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .levels-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .level-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .level-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .level-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .level-stars {
+      color: var(--accent);
+      font-size: 0.76rem;
+    }
+
+    .level-card-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* تب‌های آموزش تعاملی */
+    .tutorial-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tut-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tut-tab.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: transparent;
+    }
+
+    .tut-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .tut-pane.active {
+      display: flex;
+    }
+
+    .tut-pane h3 {
+      color: var(--text-primary);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .tut-highlight {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .mini-puzzle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mini-canvas {
+      width: 230px;
+      height: 230px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      touch-action: manipulation;
+    }
+
+    .puzzle-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 24px;
+    }
+
+    /* جدول امتیاز پایانی */
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .score-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-box.winner {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .score-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+
+    /* اعلان شناور (Toast) */
+    .toast-container {
+      position: fixed;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      width: max-content;
+      max-width: 92vw;
+    }
+
+    .toast {
+      background: rgba(16, 19, 26, 0.95);
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      animation: toastIn 0.22s ease-out;
+      text-align: center;
+    }
+
+    .toast.error {
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 8px 9px calc(18px + env(safe-area-inset-bottom));
+        gap: 9px;
+      }
+      .topbar {
+        padding: 8px 10px;
+      }
+      .brand-text h1 {
+        font-size: 0.94rem;
+      }
+      .btn {
+        padding: 6px 9px;
+        font-size: 0.76rem;
+      }
+      .player-card {
+        padding: 8px 9px;
+      }
+      .dock-btn {
+        padding: 8px 2px;
+        font-size: 0.71rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- نوار ابزار بالا -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-stones" aria-hidden="true">
+          <span class="brand-stone-b"></span>
+          <span class="brand-stone-w"></span>
+        </div>
+        <div class="brand-text">
+          <h1>بازی گو (Go)</h1>
+          <div class="brand-meta">
+            <span id="headerModeLabel" class="badge-pill">۹×۹ • باشگاه</span>
+            <span id="headerMoveCounter">حرکت ۰</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-primary" id="btnNewGame" type="button">✦ بازی جدید</button>
+        <button class="btn" id="btnTutorial" type="button">📖 آموزش و قوانین</button>
+        <button class="btn btn-icon" id="btnTheme" type="button" title="تغییر تم ظاهری">🎨</button>
+        <button class="btn btn-icon" id="btnSound" type="button" title="قطع/وصل صدای مهره">🔊</button>
+      </div>
+    </header>
+
+    <!-- فضای اصلی بازی -->
+    <main class="workspace">
+      <!-- ستون تخته گو -->
+      <section class="board-column">
+        <!-- کارت بازیکنان -->
+        <div class="players-strip">
+          <div class="player-card active-turn" id="cardBlack">
+            <div class="player-info">
+              <div class="stone-avatar black"></div>
+              <div class="player-names">
+                <div class="player-title">
+                  <span>سیاه</span>
+                  <span id="roleBlack" style="font-size:0.72rem;color:var(--text-secondary);font-weight:500;">(شما)</span>
+                </div>
+                <div class="player-sub" id="statusBlack">نوبت بازی</div>
+              </div>
+            </div>
+            <div class="player-stats">
+              <div class="stat-captures" id="capturesBlack">اسیر: ۰</div>
+              <div class="stat-est" id="estBlack">قلمرو: ۰</div>
+            </div>
+          </div>
+
+          <div class="player-card" id="cardWhite">
+            <div class="player-info">
+              <div class="stone-avatar white"></div>
+              <div class="player-names">
+                <div class="player-title">
+                  <span>سفید</span>
+                  <span id="roleWhite" style="font-size:0.72rem;color:var(--text-secondary);font-weight:500;">(هوش مصنوعی)</span>
+                </div>
+                <div class="player-sub" id="statusWhite">کومی +۶.۵</div>
+              </div>
+            </div>
+            <div class="player-stats">
+              <div class="stat-captures" id="capturesWhite">اسیر: ۰</div>
+              <div class="stat-est" id="estWhite">قلمرو: ۶.۵</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- نوار زنده توازن قلمرو -->
+        <div class="balance-wrap">
+          <div class="balance-bar" title="تخمین موازنه قلمرو روی صفحه">
+            <div class="balance-black" id="balanceBlackFill" style="width: 50%;"></div>
+          </div>
+          <div class="balance-labels">
+            <span id="balanceTextRight">موازنه تخمینی صفحه</span>
+            <span id="balanceTextLeft">کومی سفید: ۶.۵+</span>
+          </div>
+        </div>
+
+        <!-- تخته گوبان -->
+        <div class="board-frame" id="boardFrame">
+          <div class="board-floating-pill" id="aiThinkingPill">
+            <span class="spinner-dots"><span></span><span></span><span></span></span>
+            <span id="aiThinkingText">هوش مصنوعی در حال تحلیل...</span>
+          </div>
+          <canvas id="gobanCanvas"></canvas>
+        </div>
+
+        <!-- نوار تأیید لمس دقیق (مخصوص گوشی و صفحه‌های ۱۳×۱۳ و ۱۹×۱۹) -->
+        <div class="touch-confirm-bar" id="touchConfirmBar">
+          <div class="touch-coord-info">
+            <span>🎯 نقطه انتخابی:</span>
+            <strong id="previewCoordLabel" style="color:var(--accent);">D4</strong>
+            <span id="previewLibertyInfo" style="font-size:0.74rem;color:var(--text-secondary);"></span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-emerald" id="btnConfirmTouch" type="button">✓ ثبت مهره</button>
+            <button class="btn" id="btnCancelTouch" type="button">✕ لغو</button>
+          </div>
+        </div>
+
+        <!-- بنر مرحله شمارش و علامت‌گذاری سنگ‌های مرده -->
+        <div class="scoring-banner" id="scoringBanner">
+          <div class="scoring-banner-head">
+            <span class="scoring-banner-title">🏁 بررسی نهایی قلمرو و سنگ‌های مرده</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-emerald" id="btnFinalizeScore" type="button">🏆 تأیید و اعلام برنده</button>
+              <button class="btn" id="btnResumePlay" type="button">ادامه بازی</button>
+            </div>
+          </div>
+          <div class="scoring-banner-desc" id="scoringLiveSummary">
+            روی هر گروه از مهره‌های مرده که داخل قلمرو حریف جا مانده‌اند بزنید تا وضعیت زنده/مرده آن تغییر کند.
+          </div>
+        </div>
+
+        <!-- دکمه‌های کنترل بازی -->
+        <div class="action-dock">
+          <button class="dock-btn hint-special" id="btnHint" type="button">
+            <span class="dock-icon">💡</span>
+            <span>راهنمایی</span>
+          </button>
+          <button class="dock-btn" id="btnPass" type="button">
+            <span class="dock-icon">⏭</span>
+            <span>رد نوبت</span>
+          </button>
+          <button class="dock-btn" id="btnUndo" type="button">
+            <span class="dock-icon">↩</span>
+            <span>واگرد</span>
+          </button>
+          <button class="dock-btn" id="btnTerritory" type="button">
+            <span class="dock-icon">🗺</span>
+            <span>قلمرو</span>
+          </button>
+          <button class="dock-btn" id="btnResignOrScore" type="button">
+            <span class="dock-icon">🏳</span>
+            <span>تسلیم</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ستون اطلاعات، مربی هوشمند و تنظیمات کمکی -->
+      <aside class="side-column">
+        <!-- مربی هوشمند -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">🧠 مربی و تحلیلگر هوشمند</div>
+            <span class="badge-pill" id="coachBadge">آماده راهنمایی</span>
+          </div>
+          <div class="coach-box">
+            <div class="coach-headline" id="coachHeadline">خوش آمدید به بازی گو!</div>
+            <div class="coach-body" id="coachBody">
+              سیاه بازی را آغاز می‌کند. گوشه‌ها و نقاط ستاره (نقاط پررنگ روی صفحه) با کمترین مهره بیشترین قلمرو را می‌سازند. هر زمان مردد بودید دکمه <strong>«راهنمایی 💡»</strong> را بزنید.
+            </div>
+            <div class="hint-candidates" id="hintCandidatesBox"></div>
+          </div>
+        </div>
+
+        <!-- ابزارهای کمکی و تجربه موبایل -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">⚙️ دستیار بازی و لمس موبایل</div>
+          </div>
+          <div class="toggles-list">
+            <div class="toggle-row" id="toggleTouchPrecision">
+              <div class="toggle-label-wrap">
+                <span>حالت لمس دقیق (تأیید دو مرحله‌ای)</span>
+                <span class="toggle-sub">جلوگیری از خطای لمس در گوشی و صفحه‌های بزرگ</span>
+              </div>
+              <div class="switch-pill" id="switchTouchPrecision"></div>
+            </div>
+
+            <div class="toggle-row" id="toggleAtariWarn">
+              <div class="toggle-label-wrap">
+                <span>هشدار زنده آتاری (!)</span>
+                <span class="toggle-sub">نمایش حلقه هشدار دور گروه‌هایی که فقط ۱ راه تنفس دارند</span>
+              </div>
+              <div class="switch-pill on" id="switchAtariWarn"></div>
+            </div>
+
+            <div class="toggle-row" id="toggleMoveNums">
+              <div class="toggle-label-wrap">
+                <span>نمایش شماره حرکات روی مهره‌ها</span>
+                <span class="toggle-sub">مناسب برای مرور ترتیب بازی</span>
+              </div>
+              <div class="switch-pill" id="switchMoveNums"></div>
+            </div>
+
+            <div class="toggle-row" id="toggleCoords">
+              <div class="toggle-label-wrap">
+                <span>نمایش مختصات حاشیه تخته</span>
+                <span class="toggle-sub">حروف A-T و اعداد کنار خطوط</span>
+              </div>
+              <div class="switch-pill on" id="switchCoords"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تاریخچه حرکات -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">📜 تاریخچه حرکات</div>
+            <span style="font-size:0.73rem;color:var(--text-muted);" id="komiInfoLabel">روش مساحتی • کومی ۶.۵</span>
+          </div>
+          <div class="history-scroll" id="historyContainer">
+            <span style="font-size:0.76rem;color:var(--text-muted);">هنوز حرکتی ثبت نشده است.</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- مودال شروع بازی جدید و انتخاب لول -->
+  <div class="modal-backdrop" id="modalNewGame">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>✦ تنظیمات بازی جدید</h2>
+        <button class="btn btn-icon" id="closeNewGameModal" type="button">✕</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">۱. اندازه صفحه (Goban)</label>
+        <div class="segmented-grid" id="optBoardSize">
+          <div class="seg-option selected" data-size="9">
+            <span class="seg-title">۹×۹</span>
+            <span class="seg-desc">سریع، آموزشی و موبایل</span>
+          </div>
+          <div class="seg-option" data-size="13">
+            <span class="seg-title">۱۳×۱۳</span>
+            <span class="seg-desc">متعادل و تاکتیکی</span>
+          </div>
+          <div class="seg-option" data-size="19">
+            <span class="seg-title">۱۹×۱۹</span>
+            <span class="seg-desc">استاندارد جهانی</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">۲. نوع حریف</label>
+        <div class="segmented-grid cols-2" id="optGameMode">
+          <div class="seg-option selected" data-mode="ai">
+            <span class="seg-title">🤖 هوش مصنوعی</span>
+            <span class="seg-desc">۴ سطح دشواری هوشمند</span>
+          </div>
+          <div class="seg-option" data-mode="pvp">
+            <span class="seg-title">👥 دونفره محلی</span>
+            <span class="seg-desc">بازی با دوست روی یک دستگاه</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" id="aiSettingsSection">
+        <label class="form-label">۳. سطح دشواری هوش مصنوعی</label>
+        <div class="levels-list" id="optDifficulty">
+          <div class="level-card" data-level="1">
+            <div class="level-card-top">
+              <span>سطح ۱: نوآموز</span>
+              <span class="level-stars">★☆☆☆</span>
+            </div>
+            <div class="level-card-desc">ملایم و آموزشی؛ مناسب اولین تجربه‌های بازی و تمرین محاصره.</div>
+          </div>
+
+          <div class="level-card selected" data-level="2">
+            <div class="level-card-top">
+              <span>سطح ۲: باشگاه</span>
+              <span class="level-stars">★★☆☆</span>
+            </div>
+            <div class="level-card-desc">آشنا با آتاری، دفاع از گروه‌ها، تصرف گوشه‌ها و الگوهای پایه.</div>
+          </div>
+
+          <div class="level-card" data-level="3">
+            <div class="level-card-top">
+              <span>سطح ۳: استادکار</span>
+              <span class="level-stars">★★★☆</span>
+            </div>
+            <div class="level-card-desc">محاسبه میدان نفوذ، خواندن تله نردبان (Ladder) و ضدحمله تاکتیکی.</div>
+          </div>
+
+          <div class="level-card" data-level="4">
+            <div class="level-card-top">
+              <span>سطح ۴: استادی (ذِن)</span>
+              <span class="level-stars">★★★★</span>
+            </div>
+            <div class="level-card-desc">موتور ترکیبی جستجوی درختی مونت‌کارلو (MCTS) + ارزیاب شکل‌های حرفه‌ای.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" id="colorSettingsSection">
+        <label class="form-label">۴. رنگ مهره شما و آوانس (Handicap)</label>
+        <div class="segmented-grid" id="optPlayerColor">
+          <div class="seg-option selected" data-color="1">
+            <span class="seg-title">⚫ سیاه</span>
+            <span class="seg-desc">شروع‌کننده بازی</span>
+          </div>
+          <div class="seg-option" data-color="2">
+            <span class="seg-title">⚪ سفید</span>
+            <span class="seg-desc">+۶.۵ امتیاز کومی</span>
+          </div>
+          <div class="seg-option" data-color="0">
+            <span class="seg-title">🎲 تصادفی</span>
+            <span class="seg-desc">قرعه‌کشی نیگیری</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">۵. مهره‌های کمکی شروع برای سیاه (Handicap)</label>
+        <div class="segmented-grid" id="optHandicap">
+          <div class="seg-option selected" data-handicap="0">
+            <span class="seg-title">بدون آوانس</span>
+            <span class="seg-desc">بازی برابر (کومی ۶.۵)</span>
+          </div>
+          <div class="seg-option" data-handicap="2">
+            <span class="seg-title">۲ مهره</span>
+            <span class="seg-desc">کمک متعادل به سیاه</span>
+          </div>
+          <div class="seg-option" data-handicap="4">
+            <span class="seg-title">۴ مهره</span>
+            <span class="seg-desc">برتری اولیه در ۴ گوشه</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
+        <button class="btn" id="cancelNewGameBtn" type="button">انصراف</button>
+        <button class="btn btn-primary" id="startNewGameBtn" type="button" style="padding:9px 22px;">شروع مسابقه ✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال آموزش جامع و تعاملی بازی گو -->
+  <div class="modal-backdrop" id="modalTutorial">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h2>📖 راهنمای جامع و تعاملی بازی گو (Go)</h2>
+        <button class="btn btn-icon" id="closeTutorialModal" type="button">✕</button>
+      </div>
+
+      <div class="tutorial-tabs" id="tutorialTabs">
+        <button class="tut-tab active" data-tab="0" type="button">۱. هدف بازی</button>
+        <button class="tut-tab" data-tab="1" type="button">۲. راه تنفس و آتاری</button>
+        <button class="tut-tab" data-tab="2" type="button">۳. تمرین شکار مهره</button>
+        <button class="tut-tab" data-tab="3" type="button">۴. تمرین دو چشم (زندگی)</button>
+        <button class="tut-tab" data-tab="4" type="button">۵. قانون کو و شمارش</button>
+      </div>
+
+      <!-- تب ۱ -->
+      <div class="tut-pane active" data-pane="0">
+        <h3>گو چیست و چطور برنده می‌شویم؟</h3>
+        <p>
+          <strong>گو (Go / وِی‌چی / بادوک)</strong> کهن‌ترین و عمیق‌ترین بازی استراتژیک جهان است؛ قوانین آن در ۳ دقیقه یاد گرفته می‌شوند اما عمق تاکتیکی آن بی‌پایان است!
+        </p>
+        <div class="tut-highlight">
+          <ul style="padding-right:18px;display:flex;flex-direction:column;gap:6px;">
+            <li><strong>قرارگیری روی تقاطع‌ها:</strong> برخلاف شطرنج، مهره‌ها داخل مربع‌ها قرار نمی‌گیرند، بلکه دقیقاً <strong>روی تقاطع خطوط</strong> گذاشته می‌شوند و پس از قرار گرفتن، حرکت نمی‌کنند (مگر اینکه اسیر و از صفحه خارج شوند).</li>
+            <li><strong>هدف اصلی (قلمرو بیشتر، نه فقط کشتن!):</strong> برنده کسی است که تا پایان بازی <strong>مساحت بیشتری از صفحه</strong> (مجموع تقاطع‌های خالیِ محاصره‌شده + مهره‌های زنده خودش روی تخته) را در اختیار داشته باشد.</li>
+            <li><strong>کومی (Komi +۶.۵):</strong> چون سیاه بازی را اول شروع می‌کند، به بازیکن سفید <strong>۶.۵ امتیاز جبرانی (کومی)</strong> داده می‌شود تا بازی کاملاً عادلانه باشد و هرگز مساوی نشود.</li>
+          </ul>
+        </div>
+        <p style="font-size:0.8rem;color:var(--accent);">
+          💡 نکته طلایی استراتژی: اول <strong>گوشه‌ها</strong>، بعد <strong>لبه‌ها</strong> و در نهایت <strong>مرکز</strong>! محاصره ۱۰ امتیاز در گوشه فقط به حدود ۷ مهره نیاز دارد، اما در مرکز به بیش از ۱۶ مهره!
+        </p>
+      </div>
+
+      <!-- تب ۲ -->
+      <div class="tut-pane" data-pane="1">
+        <h3>راه تنفس (Liberties / نَفَس) و وضعیت آتاری</h3>
+        <p>
+          هر مهره یا گروهی از مهره‌های هم‌رنگ که به صورت <strong>افقی یا عمودی</strong> (نه قطری!) به هم وصل باشند، از تقاطع‌های خالیِ مجاور خود «نَفَس» می‌کشند:
+        </p>
+        <div class="tut-highlight" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+          <div>
+            <strong style="color:var(--accent);font-size:1.05rem;">۴ نَفَس</strong>
+            <div style="font-size:0.75rem;">مهره در وسط صفحه</div>
+          </div>
+          <div>
+            <strong style="color:var(--accent);font-size:1.05rem;">۳ نَفَس</strong>
+            <div style="font-size:0.75rem;">مهره روی لبه صفحه</div>
+          </div>
+          <div>
+            <strong style="color:var(--accent);font-size:1.05rem;">۲ نَفَس</strong>
+            <div style="font-size:0.75rem;">مهره در گوشه صفحه</div>
+          </div>
+        </div>
+        <p>
+          <strong>آتاری (Atari):</strong> وقتی یک مهره یا گروه فقط <strong>۱ راه تنفس خالی</strong> برایش باقی بماند، در وضعیت خطر یا «آتاری» است (مشابه کیش در شطرنج). اگر حریف در نوبت بعدی آن آخرین تقاطع خالی را پُر کند، کل آن گروه خفه شده و از صفحه بیرون می‌روند!
+        </p>
+        <p>
+          <strong>ممنوعیت خودکشی:</strong> شما نمی‌توانید مهره خود را جایی بگذارید که هیچ راه تنفسی نداشته باشد، <em>مگر اینکه</em> با همان حرکت، آخرین راه تنفس مهره‌های حریف را ببندید و آن‌ها را اسیر کنید!
+        </p>
+      </div>
+
+      <!-- تب ۳: پازل تعاملی شکار -->
+      <div class="tut-pane" data-pane="2">
+        <h3>تمرین عملی ۱: شکار مهره‌های در آتاری!</h3>
+        <p>
+          در مینی‌تخته ۵×۵ زیر، دو مهره سفید به هم متصل‌اند و فقط <strong>۱ راه تنفس</strong> برایشان باقی مانده است. به عنوان بازیکن <strong>سیاه</strong> روی آخرین راه تنفس سفید بزنید تا هر دو را اسیر کنید:
+        </p>
+        <div class="mini-puzzle-wrap">
+          <canvas id="puzzleCaptureCanvas" class="mini-canvas" width="240" height="240"></canvas>
+          <div class="puzzle-status" id="puzzleCaptureStatus" style="color:var(--accent);">نوبت سیاه: آخرین راه تنفس گروه سفید را ببندید!</div>
+          <button class="btn" id="resetPuzzleCapture" type="button">↻ تکرار تمرین</button>
+        </div>
+      </div>
+
+      <!-- تب ۴: پازل تعاملی دو چشم -->
+      <div class="tut-pane" data-pane="3">
+        <h3>تمرین عملی ۲: راز «دو چشم» و زندگی شکست‌ناپذیر</h3>
+        <p>
+          چون حرکت خودکشی ممنوع است، اگر گروهی از مهره‌های شما <strong>دو خانه خالی جداگانه (دو چشم حقیقی)</strong> در درون خود بسازد، حریف <strong>هرگز</strong> نمی‌تواند آن گروه را اسیر کند! چون برای پُر کردن چشم اول، خودش بدون نَفَس می‌ماند و نمی‌تواند هم‌زمان دو حرکت انجام دهد.
+        </p>
+        <div class="mini-puzzle-wrap">
+          <canvas id="puzzleEyesCanvas" class="mini-canvas" width="240" height="240"></canvas>
+          <div class="puzzle-status" id="puzzleEyesStatus" style="color:var(--accent);">با گذاشتن یک مهره سیاه در نقطه حیاتی، فضای داخلی را به «دو چشم جدا» تقسیم کنید!</div>
+          <button class="btn" id="resetPuzzleEyes" type="button">↻ تکرار تمرین</button>
+        </div>
+      </div>
+
+      <!-- تب ۵: قانون کو و پایان بازی -->
+      <div class="tut-pane" data-pane="4">
+        <h3>قانون کو (Ko)، رد نوبت (Pass) و پایان بازی</h3>
+        <div class="tut-highlight">
+          <ul style="padding-right:18px;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>قانون کو (جلوگیری از حلقه بی‌نهایت):</strong> گاهی شما ۱ مهره حریف را اسیر می‌کنید و حریف بلافاصله می‌تواند مهره شما را پس بگیرد و بازی تا ابد تکرار شود! طبق <strong>قانون کو</strong>، بازگشت فوری صفحه به وضعیت قبلی ممنوع است؛ بازیکن باید حداقل ۱ حرکت در جای دیگری تهدید ایجاد کند و سپس در صورت باز بودن، کو را پس بگیرد.</li>
+            <li><strong>چه زمانی «رد نوبت (Pass)» بزنیم؟</strong> وقتی تمام مرزهای بین قلمرو سیاه و سفید بسته شد و هیچ حرکت سودمندی باقی نماند، دکمه <strong>«رد نوبت»</strong> را می‌زنید. با <strong>دو رد نوبت متوالی</strong> (توسط سیاه و سفید)، بازی وارد مرحله شمارش امتیاز می‌شود.</li>
+            <li><strong>سنگ‌های مرده:</strong> در پایان بازی، مهره‌هایی که تک‌وتنها وسط قلمرو قطعی حریف جا مانده‌اند و شانسی برای ساخت دو چشم ندارند، به عنوان «مرده» علامت‌گذاری و بدون نیاز به پر کردنِ تک‌تک خانه‌ها جمع می‌شوند.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-subtle);padding-top:12px;">
+        <button class="btn" id="prevTutBtn" type="button">→ قبلی</button>
+        <button class="btn btn-primary" id="nextTutBtn" type="button">بعدی ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال اعلام نتیجه نهایی -->
+  <div class="modal-backdrop" id="modalResult">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="resultModalTitle">🏆 نتیجه پایانی مسابقه</h2>
+        <button class="btn btn-icon" id="closeResultModal" type="button">✕</button>
+      </div>
+
+      <div id="resultHeadlineBanner" style="text-align:center;padding:12px;background:var(--accent-soft);border:1px solid var(--border-strong);border-radius:var(--radius-md);font-weight:800;font-size:1.02rem;color:var(--accent);"></div>
+
+      <div class="score-grid" id="resultScoreGrid">
+        <div class="score-box" id="resBoxBlack">
+          <div style="font-weight:800;display:flex;align-items:center;gap:6px;"><span class="dot-b"></span> سیاه</div>
+          <div class="score-row"><span>قلمرو محاصره‌شده:</span><strong id="resTerrBlack">۰</strong></div>
+          <div class="score-row"><span>مهره‌های زنده روی تخته:</span><strong id="resStonesBlack">۰</strong></div>
+          <div class="score-row"><span>اسیرهای گرفته‌شده:</span><strong id="resCapBlack">۰</strong></div>
+          <div class="score-total"><span>امتیاز کل:</span><span id="resTotalBlack">۰</span></div>
+        </div>
+
+        <div class="score-box" id="resBoxWhite">
+          <div style="font-weight:800;display:flex;align-items:center;gap:6px;"><span class="dot-w"></span> سفید</div>
+          <div class="score-row"><span>قلمرو محاصره‌شده:</span><strong id="resTerrWhite">۰</strong></div>
+          <div class="score-row"><span>مهره‌های زنده روی تخته:</span><strong id="resStonesWhite">۰</strong></div>
+          <div class="score-row"><span>کومی (جبرانی):</span><strong id="resKomiWhite">۶.۵</strong></div>
+          <div class="score-total"><span>امتیاز کل:</span><span id="resTotalWhite">۶.۵</span></div>
+        </div>
+      </div>
+
+      <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;">
+        محاسبه بر اساس استاندارد جهانی مساحتی (Area Scoring: مهره‌های زنده روی صفحه + تقاطع‌های خالی محاصره‌شده + کومی).
+      </p>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn" id="btnReviewBoardAfterEnd" type="button">مشاهده صفحه</button>
+        <button class="btn btn-primary" id="btnPlayAgainModal" type="button">✦ بازی جدید</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- محل اعلان‌های شناور -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * ۱. ابزارهای فارسی‌سازی اعداد، مختصات استاندارد گو و سنتز صدای چوب
+       * ========================================================================= */
+      const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      function toFa(val) {
+        return String(val).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+      }
+
+      // در استاندارد بین‌المللی گو حرف I حذف می‌شود تا با J و ۱ اشتباه نشود
+      const GO_COLS = 'ABCDEFGHJKLMNOPQRST';
+      function idxToCoord(idx, N) {
+        if (idx < 0) return 'پاس';
+        const r = Math.floor(idx / N);
+        const c = idx % N;
+        return `${GO_COLS[c]}${N - r}`;
+      }
+
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        init() {
+          if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+        playStone(isCapture = false) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+
+            // صدای ضربه مهره سنگی روی تخته چوبی کایا
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const baseFreq = isCapture ? 340 : (210 + Math.random() * 28);
+            osc.frequency.setValueAtTime(baseFreq * 1.9, now);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.055);
+
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.08);
+
+            // کلیک ظریف برخورد سنگ
+            const bufferSize = Math.floor(this.ctx.sampleRate * 0.02);
+            const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = isCapture ? 1650 : 1250;
+            filter.Q.value = 2.2;
+
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.22, now);
+            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
+
+            noise.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(this.ctx.destination);
+            noise.start(now);
+
+            if (isCapture) {
+              const chime = this.ctx.createOscillator();
+              const cGain = this.ctx.createGain();
+              chime.type = 'sine';
+              chime.frequency.setValueAtTime(580, now + 0.05);
+              chime.frequency.exponentialRampToValueAtTime(860, now + 0.16);
+              cGain.gain.setValueAtTime(0.11, now + 0.05);
+              cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+              chime.connect(cGain);
+              cGain.connect(this.ctx.destination);
+              chime.start(now + 0.05);
+              chime.stop(now + 0.21);
+            }
+          } catch (_) {}
+        }
+        playPass() {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(390, now);
+            osc.frequency.exponentialRampToValueAtTime(290, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } catch (_) {}
+        }
+        playWin() {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, idx) => {
+              const now = this.ctx.currentTime + idx * 0.09;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              gain.gain.setValueAtTime(0.11, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.36);
+            });
+          } catch (_) {}
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      /* =========================================================================
+       * ۲. موتور کامل قوانین گو (Go Rules Engine) + Zobrist Superko + نردبان‌خوان
+       * ========================================================================= */
+      const EMPTY = 0;
+      const BLACK = 1;
+      const WHITE = 2;
+      const oppColor = c => (c === BLACK ? WHITE : BLACK);
+
+      // کش جداول همسایگی و هش زوبریست برای سرعت بالا در MCTS
+      const topologyCache = new Map();
+
+      function getTopology(N) {
+        if (topologyCache.has(N)) return topologyCache.get(N);
+        const size = N * N;
+        const neighbors = new Array(size);
+        const diags = new Array(size);
+        const distToEdge = new Int8Array(size);
+        const isHoshi = new Uint8Array(size);
+
+        // تولید جدول Zobrist با اعداد ۶۴ بیتی قطعی (Xorshift64)
+        let seed = BigInt(0x9e3779b97f4a7c15n) ^ BigInt(N * 1337);
+        const nextRand64 = () => {
+          seed ^= seed << 13n;
+          seed ^= seed >> 7n;
+          seed ^= seed << 17n;
+          return seed & 0xffffffffffffffffn;
+        };
+
+        const zobristBlack = new Array(size);
+        const zobristWhite = new Array(size);
+
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const i = r * N + c;
+            const nb = [];
+            if (r > 0) nb.push((r - 1) * N + c);
+            if (r < N - 1) nb.push((r + 1) * N + c);
+            if (c > 0) nb.push(r * N + (c - 1));
+            if (c < N - 1) nb.push(r * N + (c + 1));
+            neighbors[i] = nb;
+
+            const dg = [];
+            if (r > 0 && c > 0) dg.push((r - 1) * N + (c - 1));
+            if (r > 0 && c < N - 1) dg.push((r - 1) * N + (c + 1));
+            if (r < N - 1 && c > 0) dg.push((r + 1) * N + (c - 1));
+            if (r < N - 1 && c < N - 1) dg.push((r + 1) * N + (c + 1));
+            diags[i] = dg;
+
+            distToEdge[i] = Math.min(r, c, N - 1 - r, N - 1 - c);
+            zobristBlack[i] = nextRand64();
+            zobristWhite[i] = nextRand64();
+          }
+        }
+
+        // نقاط ستاره استاندارد (هوشی)
+        const hoshiCoords = getHoshiList(N);
+        for (const [hr, hc] of hoshiCoords) {
+          isHoshi[hr * N + hc] = 1;
+        }
+
+        const topo = { N, size, neighbors, diags, distToEdge, isHoshi, hoshiCoords, zobristBlack, zobristWhite };
+        topologyCache.set(N, topo);
+        return topo;
+      }
+
+      function getHoshiList(N) {
+        if (N === 9) {
+          return [[2, 2], [2, 6], [4, 4], [6, 2], [6, 6]];
+        }
+        if (N === 13) {
+          return [[3, 3], [3, 6], [3, 9], [6, 3], [6, 6], [6, 9], [9, 3], [9, 6], [9, 9]];
+        }
+        if (N === 19) {
+          return [
+            [3, 3], [3, 9], [3, 15],
+            [9, 3], [9, 9], [9, 15],
+            [15, 3], [15, 9], [15, 15]
+          ];
+        }
+        const mid = Math.floor(N / 2);
+        return [[mid, mid]];
+      }
+
+      function getHandicapPoints(N, count) {
+        if (count <= 0) return [];
+        const edge = N === 9 ? 2 : 3;
+        const far = N - 1 - edge;
+        const mid = Math.floor(N / 2);
+        const corners = [
+          [edge, far],
+          [far, edge],
+          [far, far],
+          [edge, edge],
+          [mid, mid]
+        ];
+        return corners.slice(0, Math.min(count, corners.length)).map(([r, c]) => r * N + c);
+      }
+
+      function computeBoardHash(board, topo) {
+        let h = 0n;
+        for (let i = 0; i < topo.size; i++) {
+          if (board[i] === BLACK) h ^= topo.zobristBlack[i];
+          else if (board[i] === WHITE) h ^= topo.zobristWhite[i];
+        }
+        return h;
+      }
+
+      // استخراج گروه متصل و راه‌های تنفس آن
+      function inspectGroup(board, startIdx, topo) {
+        const color = board[startIdx];
+        if (color === EMPTY) return { stones: [], liberties: [], libertyCount: 0 };
+        const visitedStone = new Uint8Array(topo.size);
+        const visitedLib = new Uint8Array(topo.size);
+        const stones = [startIdx];
+        const liberties = [];
+        visitedStone[startIdx] = 1;
+
+        for (let ptr = 0; ptr < stones.length; ptr++) {
+          const cur = stones[ptr];
+          const nbs = topo.neighbors[cur];
+          for (let k = 0; k < nbs.length; k++) {
+            const nb = nbs[k];
+            const v = board[nb];
+            if (v === EMPTY) {
+              if (!visitedLib[nb]) {
+                visitedLib[nb] = 1;
+                liberties.push(nb);
+              }
+            } else if (v === color && !visitedStone[nb]) {
+              visitedStone[nb] = 1;
+              stones.push(nb);
+            }
+          }
+        }
+        return { stones, liberties, libertyCount: liberties.length };
+      }
+
+      // بررسی سریع آیا گروه حداقل minLib راه تنفس دارد (بدون تخصیص حافظه اضافی در شبیه‌سازی)
+      function hasAtLeastLiberties(board, startIdx, minLib, topo) {
+        const color = board[startIdx];
+        const seen = new Uint8Array(topo.size);
+        const stack = [startIdx];
+        seen[startIdx] = 1;
+        let libs = 0;
+        while (stack.length > 0) {
+          const cur = stack.pop();
+          const nbs = topo.neighbors[cur];
+          for (let k = 0; k < nbs.length; k++) {
+            const nb = nbs[k];
+            const v = board[nb];
+            if (v === EMPTY) {
+              if (seen[nb] !== 2) {
+                seen[nb] = 2;
+                libs++;
+                if (libs >= minLib) return true;
+              }
+            } else if (v === color && seen[nb] === 0) {
+              seen[nb] = 1;
+              stack.push(nb);
+            }
+          }
+        }
+        return libs >= minLib;
+      }
+
+      // اجرای کامل یک حرکت و بررسی خودکشی + قانون کو
+      function attemptMove(board, idx, color, topo, historyHashes = null) {
+        if (idx < 0 || idx >= topo.size) {
+          return { ok: true, isPass: true, board: new Int8Array(board), captured: [], hash: computeBoardHash(board, topo) };
+        }
+        if (board[idx] !== EMPTY) {
+          return { ok: false, reason: 'occupied' };
+        }
+
+        const next = new Int8Array(board);
+        next[idx] = color;
+        const enemy = oppColor(color);
+        const captured = [];
+        const checkedEnemy = new Uint8Array(topo.size);
+
+        const nbs = topo.neighbors[idx];
+        for (let k = 0; k < nbs.length; k++) {
+          const nb = nbs[k];
+          if (next[nb] === enemy && !checkedEnemy[nb]) {
+            const grp = inspectGroup(next, nb, topo);
+            for (let s = 0; s < grp.stones.length; s++) checkedEnemy[grp.stones[s]] = 1;
+            if (grp.libertyCount === 0) {
+              for (let s = 0; s < grp.stones.length; s++) {
+                const st = grp.stones[s];
+                next[st] = EMPTY;
+                captured.push(st);
+              }
+            }
+          }
+        }
+
+        // اگر هیچ مهره‌ای اسیر نشده، بررسی ممنوعیت خودکشی
+        if (captured.length === 0) {
+          if (!hasAtLeastLiberties(next, idx, 1, topo)) {
+            return { ok: false, reason: 'suicide' };
+          }
+        }
+
+        const nextHash = computeBoardHash(next, topo);
+        if (historyHashes && historyHashes.has(nextHash)) {
+          return { ok: false, reason: 'ko' };
+        }
+
+        return {
+          ok: true,
+          isPass: false,
+          board: next,
+          captured,
+          hash: nextHash
+        };
+      }
+
+      // تشخیص چشم حقیقی تا هوش مصنوعی هرگز چشم‌های امن خودش را پر نکند
+      function isTrueEye(board, idx, color, topo) {
+        if (board[idx] !== EMPTY) return false;
+        const nbs = topo.neighbors[idx];
+        for (let k = 0; k < nbs.length; k++) {
+          if (board[nbs[k]] !== color) return false;
+        }
+        const dgs = topo.diags[idx];
+        const enemy = oppColor(color);
+        let enemyDiags = 0;
+        for (let k = 0; k < dgs.length; k++) {
+          if (board[dgs[k]] === enemy) enemyDiags++;
+        }
+        // در میانه صفحه حداکثر ۱ قطر دشمن مجاز است؛ در لبه و گوشه ۰ قطر دشمن
+        if (dgs.length === 4) return enemyDiags <= 1;
+        return enemyDiags === 0;
+      }
+
+      // خواننده تاکتیکی نردبان (Ladder / Shicho Reader)
+      // بررسی می‌کند آیا گروه در idx که ۱ راه تنفس دارد حتی اگر فرار کند باز هم شکار می‌شود؟
+      function isCapturedInLadder(board, targetStoneIdx, topo, depth = 16) {
+        if (board[targetStoneIdx] === EMPTY) return true;
+        const defender = board[targetStoneIdx];
+        const attacker = oppColor(defender);
+        const grp = inspectGroup(board, targetStoneIdx, topo);
+        if (grp.libertyCount === 0) return true;
+        if (grp.libertyCount >= 3) return false;
+        if (depth <= 0) return false;
+
+        if (grp.libertyCount === 1) {
+          // نوبت مدافع برای فرار (یا اسیر کردن مهاجمان مجاور)
+          // اول بررسی کنیم آیا مدافع می‌تواند گروه ۱-نفسیِ مهاجمِ چسبیده به خود را بزند؟
+          const checkedEnemy = new Uint8Array(topo.size);
+          for (let s = 0; s < grp.stones.length; s++) {
+            const nbs = topo.neighbors[grp.stones[s]];
+            for (let k = 0; k < nbs.length; k++) {
+              const nb = nbs[k];
+              if (board[nb] === attacker && !checkedEnemy[nb]) {
+                const eg = inspectGroup(board, nb, topo);
+                for (const es of eg.stones) checkedEnemy[es] = 1;
+                if (eg.libertyCount === 1) {
+                  const capRes = attemptMove(board, eg.liberties[0], defender, topo, null);
+                  if (capRes.ok) {
+                    const afterGrp = inspectGroup(capRes.board, targetStoneIdx, topo);
+                    if (afterGrp.libertyCount >= 2) return false;
+                  }
+                }
+              }
+            }
+          }
+
+          // حرکت فرار روی تنها راه تنفس
+          const escIdx = grp.liberties[0];
+          const escRes = attemptMove(board, escIdx, defender, topo, null);
+          if (!escRes.ok) return true;
+          const newGrp = inspectGroup(escRes.board, targetStoneIdx, topo);
+          if (newGrp.libertyCount >= 3) return false;
+          if (newGrp.libertyCount === 1) return true;
+
+          // اکنون ۲ راه تنفس دارد؛ مهاجم یکی از آن دو را آتاری می‌کند
+          for (let i = 0; i < newGrp.liberties.length; i++) {
+            const atkMove = newGrp.liberties[i];
+            const atkRes = attemptMove(escRes.board, atkMove, attacker, topo, null);
+            if (atkRes.ok && atkRes.board[targetStoneIdx] === EMPTY) return true;
+            if (atkRes.ok) {
+              const checkAfter = inspectGroup(atkRes.board, targetStoneIdx, topo);
+              if (checkAfter.libertyCount === 1 && isCapturedInLadder(atkRes.board, targetStoneIdx, topo, depth - 1)) {
+                return true;
+              }
+            }
+          }
+          return false;
+        }
+
+        if (grp.libertyCount === 2) {
+          // بررسی از دید مهاجم: آیا حمله‌ای وجود دارد که گروه ۲-نفسی را در نردبان اسیر کند؟
+          for (let i = 0; i < 2; i++) {
+            const atkMove = grp.liberties[i];
+            const atkRes = attemptMove(board, atkMove, attacker, topo, null);
+            if (atkRes.ok) {
+              const after = inspectGroup(atkRes.board, targetStoneIdx, topo);
+              if (after.libertyCount === 1 && isCapturedInLadder(atkRes.board, targetStoneIdx, topo, depth - 1)) {
+                return true;
+              }
+            }
+          }
+          return false;
+        }
+        return false;
+      }
+
+      /* =========================================================================
+       * ۳. محاسبه میدان نفوذ (Bouzy Morphology)، تشخیص سنگ مرده و شمارش قلمرو
+       * ========================================================================= */
+      function computeInfluenceField(board, topo) {
+        const size = topo.size;
+        let field = new Float32Array(size);
+        for (let i = 0; i < size; i++) {
+          if (board[i] === BLACK) field[i] = 64;
+          else if (board[i] === WHITE) field[i] = -64;
+        }
+
+        // ۴ مرحله گسترش (Dilation)
+        for (let step = 0; step < 4; step++) {
+          const next = new Float32Array(field);
+          for (let i = 0; i < size; i++) {
+            const nbs = topo.neighbors[i];
+            let pos = 0, neg = 0;
+            for (let k = 0; k < nbs.length; k++) {
+              const v = field[nbs[k]];
+              if (v > 0) pos++;
+              else if (v < 0) neg++;
+            }
+            if (field[i] >= 0 && neg === 0 && pos > 0) next[i] += pos * 12;
+            else if (field[i] <= 0 && pos === 0 && neg > 0) next[i] -= neg * 12;
+            else next[i] += (pos - neg) * 4;
+          }
+          field = next;
+        }
+
+        // ۵ مرحله فرسایش (Erosion) برای خنثی‌سازی مرزهای باز
+        for (let step = 0; step < 5; step++) {
+          const next = new Float32Array(field);
+          for (let i = 0; i < size; i++) {
+            if (board[i] !== EMPTY) continue;
+            const nbs = topo.neighbors[i];
+            let pos = 0, neg = 0;
+            for (let k = 0; k < nbs.length; k++) {
+              const v = field[nbs[k]];
+              if (v > 0) pos++;
+              else if (v < 0) neg++;
+            }
+            if (next[i] > 0) {
+              next[i] -= (neg + (nbs.length - pos)) * 5.5;
+              if (next[i] < 0) next[i] = 0;
+            } else if (next[i] < 0) {
+              next[i] += (pos + (nbs.length - neg)) * 5.5;
+              if (next[i] > 0) next[i] = 0;
+            }
+          }
+          field = next;
+        }
+        return field;
+      }
+
+      // تشخیص هوشمند سنگ‌های مرده در پایان بازی
+      function autoDetectDeadMask(board, topo) {
+        const dead = new Uint8Array(topo.size);
+        const visited = new Uint8Array(topo.size);
+        const influence = computeInfluenceField(board, topo);
+
+        for (let i = 0; i < topo.size; i++) {
+          if (board[i] === EMPTY || visited[i]) continue;
+          const color = board[i];
+          const grp = inspectGroup(board, i, topo);
+          for (const s of grp.stones) visited[s] = 1;
+
+          // گروهی که ۱ راه تنفس دارد و در نردبان می‌افتد یا کاملاً در میدان نفوذ سنگین دشمن محاصره شده
+          if (grp.stones.length <= 4) {
+            if (grp.libertyCount === 1 && isCapturedInLadder(board, i, topo, 10)) {
+              for (const s of grp.stones) dead[s] = 1;
+              continue;
+            }
+            // بررسی احاطه کامل در دریای حریف
+            let surroundScore = 0;
+            let sampleCount = 0;
+            for (const lib of grp.liberties) {
+              surroundScore += influence[lib];
+              sampleCount++;
+              for (const nb of topo.neighbors[lib]) {
+                surroundScore += influence[nb];
+                sampleCount++;
+              }
+            }
+            const avgInf = sampleCount > 0 ? surroundScore / sampleCount : 0;
+            if (color === BLACK && avgInf < -22 && grp.libertyCount <= 2) {
+              for (const s of grp.stones) dead[s] = 1;
+            } else if (color === WHITE && avgInf > 22 && grp.libertyCount <= 2) {
+              for (const s of grp.stones) dead[s] = 1;
+            }
+          }
+        }
+        return dead;
+      }
+
+      // شمارش دقیق مساحتی (Tromp-Taylor / Chinese Area Scoring) با احتساب سنگ‌های مرده
+      function calculateScore(board, topo, komi = 6.5, deadMask = null) {
+        const clean = new Int8Array(board);
+        let deadBlack = 0;
+        let deadWhite = 0;
+        if (deadMask) {
+          for (let i = 0; i < topo.size; i++) {
+            if (deadMask[i]) {
+              if (clean[i] === BLACK) deadBlack++;
+              else if (clean[i] === WHITE) deadWhite++;
+              clean[i] = EMPTY;
+            }
+          }
+        }
+
+        let blackStones = 0;
+        let whiteStones = 0;
+        for (let i = 0; i < topo.size; i++) {
+          if (clean[i] === BLACK) blackStones++;
+          else if (clean[i] === WHITE) whiteStones++;
+        }
+
+        const territoryOwner = new Int8Array(topo.size); // 1 = Black, 2 = White, 0 = Neutral
+        const visited = new Uint8Array(topo.size);
+        let blackTerritory = 0;
+        let whiteTerritory = 0;
+
+        for (let i = 0; i < topo.size; i++) {
+          if (clean[i] !== EMPTY || visited[i]) continue;
+          const region = [i];
+          visited[i] = 1;
+          let touchesBlack = false;
+          let touchesWhite = false;
+
+          for (let ptr = 0; ptr < region.length; ptr++) {
+            const cur = region[ptr];
+            const nbs = topo.neighbors[cur];
+            for (let k = 0; k < nbs.length; k++) {
+              const nb = nbs[k];
+              const v = clean[nb];
+              if (v === EMPTY) {
+                if (!visited[nb]) {
+                  visited[nb] = 1;
+                  region.push(nb);
+                }
+              } else if (v === BLACK) {
+                touchesBlack = true;
+              } else if (v === WHITE) {
+                touchesWhite = true;
+              }
+            }
+          }
+
+          // اگر صفحه کاملاً خالی نباشد و ناحیه فقط با یک رنگ مرز داشته باشد، قلمرو آن رنگ است
+          if (touchesBlack && !touchesWhite) {
+            blackTerritory += region.length;
+            for (const pt of region) territoryOwner[pt] = BLACK;
+          } else if (touchesWhite && !touchesBlack) {
+            whiteTerritory += region.length;
+            for (const pt of region) territoryOwner[pt] = WHITE;
+          }
+        }
+
+        const blackTotal = blackStones + blackTerritory;
+        const whiteTotal = whiteStones + whiteTerritory + komi;
+        return {
+          blackStones,
+          whiteStones,
+          blackTerritory,
+          whiteTerritory,
+          deadBlack,
+          deadWhite,
+          komi,
+          blackTotal,
+          whiteTotal,
+          territoryOwner,
+          winner: blackTotal > whiteTotal ? BLACK : WHITE,
+          margin: Math.abs(blackTotal - whiteTotal)
+        };
+      }
+
+      // تخمین سریع قلمرو در جریان بازی (وقتی هنوز مرزها کامل بسته نشده‌اند)
+      function estimateLiveBalance(board, topo, komi = 6.5) {
+        let stonesExist = false;
+        for (let i = 0; i < topo.size; i++) {
+          if (board[i] !== EMPTY) { stonesExist = true; break; }
+        }
+        if (!stonesExist) {
+          return {
+            blackEst: 0,
+            whiteEst: komi,
+            territoryMap: new Int8Array(topo.size)
+          };
+        }
+
+        const inf = computeInfluenceField(board, topo);
+        const territoryMap = new Int8Array(topo.size);
+        let bScore = 0;
+        let wScore = komi;
+
+        for (let i = 0; i < topo.size; i++) {
+          if (board[i] === BLACK) {
+            bScore += 1;
+          } else if (board[i] === WHITE) {
+            wScore += 1;
+          } else {
+            if (inf[i] >= 10) {
+              territoryMap[i] = BLACK;
+              bScore += 1;
+            } else if (inf[i] <= -10) {
+              territoryMap[i] = WHITE;
+              wScore += 1;
+            }
+          }
+        }
+        return { blackEst: bScore, whiteEst: wScore, territoryMap };
+      }
+
+      /* =========================================================================
+       * ۴. هوش مصنوعی ۴ سطحی (از نوآموز تا استادی MCTS + تحلیلگر مربی)
+       * ========================================================================= */
+      function evaluateMoveHeuristic(board, idx, color, topo, historyHashes, lastMoveIdx, moveCount, level) {
+        if (board[idx] !== EMPTY) return null;
+        if (isTrueEye(board, idx, color, topo)) return null;
+
+        const res = attemptMove(board, idx, color, topo, historyHashes);
+        if (!res.ok) return null;
+
+        const enemy = oppColor(color);
+        let score = 0;
+        const reasons = [];
+
+        // ۱. امتیاز اسیر کردن مهره‌های حریف
+        if (res.captured.length > 0) {
+          const capBonus = res.captured.length * 36 + 16;
+          score += capBonus;
+          reasons.push({
+            priority: 100 + res.captured.length,
+            title: 'شکار مهره حریف!',
+            detail: `این حرکت آخرین راه تنفس حریف را می‌بندد و ${toFa(res.captured.length)} مهره را اسیر می‌کند.`
+          });
+        }
+
+        // بررسی وضعیت گروه خودی پس از قرار دادن مهره
+        const myGroupAfter = inspectGroup(res.board, idx, topo);
+
+        // جریمه سنگین خود-آتاری (قرار دادن گروه خود در ۱ راه تنفس بدون دلیل موجه)
+        if (myGroupAfter.libertyCount === 1) {
+          // اگر فقط ۱ مهره است و اسیری کرده شاید تله کو یا اسنپ‌بک باشد، وگرنه بسیار خطرناک است
+          const penalty = myGroupAfter.stones.length * 46 + (res.captured.length === 1 ? 8 : 38);
+          score -= penalty;
+        } else if (myGroupAfter.libertyCount === 2 && level >= 3) {
+          // در سطح ۳ و ۴ بررسی کنیم آیا گروه ما در تله نردبان حریف می‌افتد؟
+          if (isCapturedInLadder(res.board, idx, topo, 12)) {
+            score -= myGroupAfter.stones.length * 42 + 20;
+          }
+        }
+
+        // ۲. نجات گروه‌های خودی که در آتاری (۱ راه تنفس) بودند
+        const checkedFriendly = new Uint8Array(topo.size);
+        let savedStones = 0;
+        for (const nb of topo.neighbors[idx]) {
+          if (board[nb] === color && !checkedFriendly[nb]) {
+            const oldGrp = inspectGroup(board, nb, topo);
+            for (const s of oldGrp.stones) checkedFriendly[s] = 1;
+            if (oldGrp.libertyCount === 1) {
+              // فقط اگر واقعاً بعد از حرکت ما راه تنفسش بیشتر از ۱ شد و در نردبان نمی‌افتد نجات یافته!
+              if (myGroupAfter.libertyCount >= 3 || (myGroupAfter.libertyCount === 2 && (level < 2 || !isCapturedInLadder(res.board, idx, topo, 12)))) {
+                savedStones += oldGrp.stones.length;
+              } else {
+                // فرار بیهوده در نردبان مرگبار!
+                if (level >= 2) score -= 35;
+              }
+            }
+          }
+        }
+        if (savedStones > 0) {
+          score += savedStones * 34 + 14;
+          reasons.push({
+            priority: 95 + savedStones,
+            title: 'نجات گروه خودی از خطر آتاری',
+            detail: `گروه ${toFa(savedStones)} مهره‌ای شما تنها ۱ راه تنفس داشت؛ این حرکت راه تنفس آن را باز و امن می‌کند.`
+          });
+        }
+
+        // ۳. قرار دادن حریف در وضعیت آتاری یا تله نردبان
+        const checkedEnemy = new Uint8Array(topo.size);
+        let atariTargets = 0;
+        let ladderKills = 0;
+        for (const nb of topo.neighbors[idx]) {
+          if (res.board[nb] === enemy && !checkedEnemy[nb]) {
+            const eGrp = inspectGroup(res.board, nb, topo);
+            for (const s of eGrp.stones) checkedEnemy[s] = 1;
+            if (eGrp.libertyCount === 1 && myGroupAfter.libertyCount >= 2) {
+              const capturedByLadder = level >= 3 ? isCapturedInLadder(res.board, nb, topo, 12) : true;
+              if (capturedByLadder) {
+                ladderKills += eGrp.stones.length;
+                score += eGrp.stones.length * 24 + 12;
+              } else {
+                atariTargets += eGrp.stones.length;
+                score += eGrp.stones.length * 9 + 4;
+              }
+            } else if (eGrp.libertyCount === 2 && myGroupAfter.libertyCount >= 3) {
+              score += 5;
+            }
+          }
+        }
+        if (ladderKills > 0) {
+          reasons.push({
+            priority: 88,
+            title: 'حمله برنده (آتاری / تله نردبان)',
+            detail: `گروه حریف را در وضعیت آتاری قرار می‌دهد به شکلی که راه فرار امنی نخواهد داشت.`
+          });
+        } else if (atariTargets > 0) {
+          reasons.push({
+            priority: 76,
+            title: 'فشار تاکتیکی (آتاری)',
+            detail: `گروه حریف را مجبور به دفاع فوری در برابر آتاری می‌کند و ابتکار عمل (Sente) را به شما می‌دهد.`
+          });
+        }
+
+        // ۴. اصول گشایش (Fuseki): خط سوم و چهارم، نقاط ستاره (هوشی) و پرهیز از خط اول
+        const dEdge = topo.distToEdge[idx];
+        const totalSize = topo.size;
+        const earlyPhase = moveCount < Math.floor(totalSize * 0.28);
+
+        if (dEdge === 0) {
+          // خط اول در اوایل بازی بسیار کم‌ارزش است مگر برای شکار یا نجات
+          if (earlyPhase && res.captured.length === 0 && savedStones === 0) {
+            score -= 18;
+          } else if (res.captured.length === 0 && savedStones === 0) {
+            score -= 5;
+          }
+        } else if (dEdge === 1) {
+          if (earlyPhase && topo.N >= 13) score -= 5;
+          else score += 3;
+        } else if (dEdge === 2 || dEdge === 3) {
+          // خط سوم (قلمرو) و خط چهارم (نفوذ) بهترین خطوط گو هستند
+          score += earlyPhase ? 12 : 6;
+          if (topo.isHoshi[idx] && earlyPhase) {
+            score += 9;
+            reasons.push({
+              priority: 64,
+              title: 'تصرف نقطه ستاره (هوشی / گوشه)',
+              detail: 'نقاط ستاره در گوشه و لبه‌ها تعادل عالی بین ساخت قلمرو سریع و نفوذ به مرکز ایجاد می‌کنند.'
+            });
+          }
+        } else {
+          score += 4;
+        }
+
+        // بررسی تراکم اطراف در گشایش (گوشه‌های بکر ارزشمندترند)
+        if (earlyPhase) {
+          let nearbyStones = 0;
+          const r0 = Math.floor(idx / topo.N);
+          const c0 = idx % topo.N;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r0 + dr, nc = c0 + dc;
+              if (nr >= 0 && nr < topo.N && nc >= 0 && nc < topo.N) {
+                if (board[nr * topo.N + nc] !== EMPTY) nearbyStones++;
+              }
+            }
+          }
+          if (nearbyStones === 0 && (dEdge === 2 || dEdge === 3)) {
+            score += 8;
+            reasons.push({
+              priority: 60,
+              title: 'گسترش در فضای باز (فوسکی)',
+              detail: 'تصرف فضای آزاد در خط سوم یا چهارم قبل از حریف، پایه قلمرو بزرگ‌تری را پی‌ریزی می‌کند.'
+            });
+          }
+        }
+
+        // ۵. الگوهای شکل (Shape): اتصال گروه‌های جدا، برش حریف، دهان ببر، جریمه مثلث توخالی
+        if (level >= 2) {
+          // اتصال دو گروه مجزای خودی
+          const distinctFriendlyGroups = new Set();
+          for (const nb of topo.neighbors[idx]) {
+            if (board[nb] === color) {
+              const g = inspectGroup(board, nb, topo);
+              distinctFriendlyGroups.add(Math.min(...g.stones));
+            }
+          }
+          if (distinctFriendlyGroups.size >= 2) {
+            score += 14;
+            reasons.push({
+              priority: 72,
+              title: 'اتصال و یکپارچه‌سازی دو گروه',
+              detail: 'دو گروه جداافتاده شما را به یک زنجیره واحد و قدرتمند متصل می‌کند و جلوی برش حریف را می‌گیرد.'
+            });
+          }
+
+          // برش یا جلوگیری از اتصال دو سنگ قطری دشمن (برش نقطه ضعف)
+          let diagEnemy = 0;
+          let orthEnemy = 0;
+          let orthFriendly = 0;
+          for (const nb of topo.neighbors[idx]) {
+            if (board[nb] === enemy) orthEnemy++;
+            else if (board[nb] === color) orthFriendly++;
+          }
+          for (const dg of topo.diags[idx]) {
+            if (board[dg] === enemy) diagEnemy++;
+          }
+
+          // الگوی دهان ببر (Tiger's Mouth) برای ساخت شکل چشم‌دار
+          if (orthFriendly === 2 && diagEnemy >= 1) {
+            score += 8;
+          }
+
+          // برش بین مهره‌های دشمن
+          if (orthEnemy >= 2 && myGroupAfter.libertyCount >= 3) {
+            score += 10;
+            reasons.push({
+              priority: 68,
+              title: 'برش و جداسازی مهره‌های حریف',
+              detail: 'ارتباط بین مهره‌های حریف را قطع می‌کند تا نتوانند یک گروه واحد بسازند.'
+            });
+          }
+
+          // جریمه مثلث توخالی (Empty Triangle — شکل ناکارآمد در گو)
+          const r = Math.floor(idx / topo.N);
+          const c = idx % topo.N;
+          const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+          for (const [dr, dc] of dirs) {
+            const r1 = r + dr, c1 = c + dc;
+            if (r1 >= 0 && r1 < topo.N && c1 >= 0 && c1 < topo.N) {
+              const a = r * topo.N + c1;
+              const b = r1 * topo.N + c;
+              const d = r1 * topo.N + c1;
+              if (board[a] === color && board[b] === color && board[d] === EMPTY) {
+                score -= 9;
+              }
+            }
+          }
+        }
+
+        // ۶. پاسخ محلی نزدیک به آخرین حرکت حریف
+        if (lastMoveIdx >= 0) {
+          const lr = Math.floor(lastMoveIdx / topo.N);
+          const lc = lastMoveIdx % topo.N;
+          const mr = Math.floor(idx / topo.N);
+          const mc = idx % topo.N;
+          const manhattan = Math.abs(lr - mr) + Math.abs(lc - mc);
+          if (manhattan === 1) score += 7;
+          else if (manhattan === 2) score += 5;
+          else if (manhattan === 3) score += 2.5;
+        }
+
+        // ۷. تقویت راه تنفس و گسترش مرز قلمرو
+        score += Math.min(myGroupAfter.libertyCount, 6) * 1.6;
+
+        if (reasons.length === 0) {
+          reasons.push({
+            priority: 40,
+            title: 'تقویت شکل و گسترش قلمرو',
+            detail: 'این حرکت راه‌های تنفس گروه شما را افزایش داده و مرز قلمرو را به سود شما تثبیت می‌کند.'
+          });
+        }
+        reasons.sort((a, b) => b.priority - a.priority);
+
+        return {
+          idx,
+          score,
+          nextBoard: res.board,
+          capturedCount: res.captured.length,
+          bestReason: reasons[0]
+        };
+      }
+
+      // ارزیابی میدان نفوذ در سطح ۳ و ۴ برای کاندیدهای برتر
+      function refineWithTerritoryDelta(board, candidates, color, topo) {
+        const baseInf = computeInfluenceField(board, topo);
+        let baseSum = 0;
+        for (let i = 0; i < topo.size; i++) baseSum += baseInf[i];
+
+        const sign = color === BLACK ? 1 : -1;
+        for (const cand of candidates) {
+          const nextInf = computeInfluenceField(cand.nextBoard, topo);
+          let nextSum = 0;
+          for (let i = 0; i < topo.size; i++) nextSum += nextInf[i];
+          const delta = (nextSum - baseSum) * sign;
+          cand.territoryDelta = delta / 64;
+          cand.score += cand.territoryDelta * 1.45;
+        }
+      }
+
+      // شبیه‌سازی سریع (Light Tactical Playout) برای سطح ۴ (MCTS)
+      function runFastPlayout(startBoard, nextTurnColor, topo, komi) {
+        const simBoard = new Int8Array(startBoard);
+        let turn = nextTurnColor;
+        let consecutivePasses = 0;
+        const maxSteps = Math.min(Math.floor(topo.size * 1.15), 180);
+
+        // آرایه اندیس‌ها برای نمونه‌گیری سریع تصادفی
+        const indices = new Int16Array(topo.size);
+        for (let i = 0; i < topo.size; i++) indices[i] = i;
+
+        for (let step = 0; step < maxSteps && consecutivePasses < 2; step++) {
+          let chosen = -1;
+
+          // نمونه‌گیری تصادفی سریع از حداکثر ۱۸ خانه خالی
+          let checked = 0;
+          const total = topo.size;
+          const offset = Math.floor(Math.random() * total);
+          let fallbackMove = -1;
+
+          for (let j = 0; j < total && checked < 20; j++) {
+            const idx = (offset + j * 7) % total;
+            if (simBoard[idx] !== EMPTY) continue;
+            checked++;
+            if (isTrueEye(simBoard, idx, turn, topo)) continue;
+
+            const res = attemptMove(simBoard, idx, turn, topo, null);
+            if (!res.ok) continue;
+
+            // اگر شکار فوری دارد، بلافاصله انتخاب کن!
+            if (res.captured.length > 0) {
+              chosen = idx;
+              simBoard.set(res.board);
+              break;
+            }
+            if (fallbackMove < 0 && hasAtLeastLiberties(res.board, idx, 2, topo)) {
+              fallbackMove = idx;
+            }
+          }
+
+          if (chosen < 0 && fallbackMove >= 0) {
+            const res = attemptMove(simBoard, fallbackMove, turn, topo, null);
+            if (res.ok) {
+              chosen = fallbackMove;
+              simBoard.set(res.board);
+            }
+          }
+
+          if (chosen < 0) {
+            consecutivePasses++;
+          } else {
+            consecutivePasses = 0;
+          }
+          turn = oppColor(turn);
+        }
+
+        const est = estimateLiveBalance(simBoard, topo, komi);
+        return est.blackEst > est.whiteEst ? BLACK : WHITE;
+      }
+
+      // انتخاب حرکت هوش مصنوعی بر اساس سطح ۱ تا ۴ + تولید راهنمایی (Top 3 Hints)
+      function analyzePosition(state, level = 4, forHint = false) {
+        const { board, turn, topo, historyHashes, lastMove, moveHistory, komi } = state;
+        const moveCount = moveHistory.length;
+        const rawCandidates = [];
+
+        for (let idx = 0; idx < topo.size; idx++) {
+          const ev = evaluateMoveHeuristic(board, idx, turn, topo, historyHashes, lastMove, moveCount, level);
+          if (ev) rawCandidates.push(ev);
+        }
+
+        // اگر هیچ حرکت مفیدی نبود، پیشنهاد پاس
+        if (rawCandidates.length === 0) {
+          return {
+            shouldPass: true,
+            bestMove: -1,
+            topMoves: [],
+            passReason: {
+              title: 'پیشنهاد رد نوبت (Pass)',
+              detail: 'تمام مرزها مشخص شده‌اند و حرکت سودمندی باقی نمانده است؛ اکنون زمان مناسبی برای رد نوبت و شمارش امتیازهاست.'
+            }
+          };
+        }
+
+        rawCandidates.sort((a, b) => b.score - a.score);
+
+        // بررسی اینکه آیا بازی به پایان طبیعی رسیده و بهتر است پاس داده شود؟
+        // اگر هیچ حرکتی امتیاز مثبت معنادار ندارد و بخش بزرگی از صفحه تعیین تکلیف شده
+        const estNow = estimateLiveBalance(board, topo, komi);
+        let decidedPoints = 0;
+        for (let i = 0; i < topo.size; i++) {
+          if (board[i] !== EMPTY || estNow.territoryMap[i] !== 0) decidedPoints++;
+        }
+        const coverage = decidedPoints / topo.size;
+
+        if (level >= 3 || forHint) {
+          const topSlice = rawCandidates.slice(0, Math.min(14, rawCandidates.length));
+          refineWithTerritoryDelta(board, topSlice, turn, topo);
+          topSlice.sort((a, b) => b.score - a.score);
+
+          // در سطح ۳ یک لایه پاسخ حریف (Minimax 2-ply) هم بررسی کنیم
+          if (level === 3 && !forHint) {
+            const checkCount = Math.min(7, topSlice.length);
+            for (let i = 0; i < checkCount; i++) {
+              const cand = topSlice[i];
+              let bestEnemyReply = -999;
+              const enemy = oppColor(turn);
+              for (let eIdx = 0; eIdx < topo.size; eIdx++) {
+                if (cand.nextBoard[eIdx] !== EMPTY) continue;
+                const eEv = evaluateMoveHeuristic(cand.nextBoard, eIdx, enemy, topo, null, cand.idx, moveCount + 1, 2);
+                if (eEv && eEv.score > bestEnemyReply) bestEnemyReply = eEv.score;
+              }
+              if (bestEnemyReply > -900) {
+                cand.score -= bestEnemyReply * 0.28;
+              }
+            }
+            topSlice.sort((a, b) => b.score - a.score);
+          }
+
+          // در سطح ۴ یا حالت راهنمایی هوشمند: اجرای PUCT Monte-Carlo Tree Search روی برترین نامزدها
+          if (level === 4 || forHint) {
+            const mctsPool = topSlice.slice(0, Math.min(topo.N === 19 ? 9 : 11, topSlice.length));
+            if (mctsPool.length > 1) {
+              const maxPriorScore = mctsPool[0].score;
+              let sumExp = 0;
+              const priors = mctsPool.map(c => {
+                const p = Math.exp((c.score - maxPriorScore) / 18);
+                sumExp += p;
+                return p;
+              });
+              for (let i = 0; i < priors.length; i++) priors[i] /= (sumExp || 1);
+
+              const visits = new Int32Array(mctsPool.length);
+              const wins = new Float64Array(mctsPool.length);
+              const timeBudgetMs = forHint ? 220 : (topo.N === 19 ? 360 : 280);
+              const maxSims = topo.N === 9 ? 420 : (topo.N === 13 ? 280 : 180);
+              const tStart = performance.now();
+              let totalSims = 0;
+
+              while (totalSims < maxSims && (performance.now() - tStart) < timeBudgetMs) {
+                let bestNode = 0;
+                let bestUct = -Infinity;
+                const sqrtTotal = Math.sqrt(totalSims + 1);
+
+                for (let i = 0; i < mctsPool.length; i++) {
+                  const q = visits[i] > 0 ? (wins[i] / visits[i]) : 0.5;
+                  const u = 1.25 * priors[i] * (sqrtTotal / (1 + visits[i]));
+                  const val = q + u;
+                  if (val > bestUct) {
+                    bestUct = val;
+                    bestNode = i;
+                  }
+                }
+
+                const winner = runFastPlayout(mctsPool[bestNode].nextBoard, oppColor(turn), topo, komi);
+                visits[bestNode]++;
+                if (winner === turn) wins[bestNode] += 1;
+                totalSims++;
+              }
+
+              for (let i = 0; i < mctsPool.length; i++) {
+                const winRate = visits[i] > 0 ? (wins[i] / visits[i]) : 0.5;
+                mctsPool[i].winRate = winRate;
+                mctsPool[i].visits = visits[i];
+                mctsPool[i].combinedRank = mctsPool[i].score + (winRate - 0.5) * 44 + visits[i] * 0.08;
+              }
+              mctsPool.sort((a, b) => b.combinedRank - a.combinedRank);
+              for (let i = 0; i < mctsPool.length; i++) rawCandidates[i] = mctsPool[i];
+            }
+          } else {
+            for (let i = 0; i < topSlice.length; i++) rawCandidates[i] = topSlice[i];
+          }
+        }
+
+        // تشخیص زمان مناسب پاس دادن در پایان بازی
+        const topCand = rawCandidates[0];
+        if (
+          moveCount >= Math.floor(topo.size * 0.45) &&
+          coverage >= 0.86 &&
+          topCand.capturedCount === 0 &&
+          topCand.score < 7 &&
+          (topCand.territoryDelta === undefined || topCand.territoryDelta <= 0.6)
+        ) {
+          return {
+            shouldPass: true,
+            bestMove: -1,
+            topMoves: rawCandidates.slice(0, 3),
+            passReason: {
+              title: 'مرزهای قلمرو تکمیل شده‌اند (پاس)',
+              detail: 'هیچ حرکتی سود جدیدی به قلمرو اضافه نمی‌کند. بهترین تصمیم در این وضعیت «رد نوبت (Pass)» است.'
+            }
+          };
+        }
+
+        // رفتار سطح ۱ (نوآموز): خطای انسانی ملایم تا مبتدی‌ها فرصت پیروزی داشته باشند
+        if (level === 1 && !forHint) {
+          const poolSize = Math.min(6, rawCandidates.length);
+          const noisy = rawCandidates.slice(0, poolSize).map(c => ({
+            cand: c,
+            s: c.score + (Math.random() - 0.5) * 32
+          }));
+          noisy.sort((a, b) => b.s - a.s);
+          return {
+            shouldPass: false,
+            bestMove: noisy[0].cand.idx,
+            topMoves: rawCandidates.slice(0, 3)
+          };
+        }
+
+        // رفتار سطح ۲ (باشگاه): کمی تنوع طبیعی بین ۲ حرکت هم‌تراز اول
+        if (level === 2 && !forHint && rawCandidates.length >= 2) {
+          if (rawCandidates[0].score - rawCandidates[1].score < 3.5 && Math.random() < 0.32) {
+            return {
+              shouldPass: false,
+              bestMove: rawCandidates[1].idx,
+              topMoves: rawCandidates.slice(0, 3)
+            };
+          }
+        }
+
+        return {
+          shouldPass: false,
+          bestMove: rawCandidates[0].idx,
+          topMoves: rawCandidates.slice(0, 3)
+        };
+      }
+
+      /* =========================================================================
+       * ۵. وضعیت کلی برنامه، رندر گرافیکی تخته کایا با Canvas و انیمیشن‌ها
+       * ========================================================================= */
+      const LEVEL_NAMES = {
+        1: 'نوآموز',
+        2: 'باشگاه',
+        3: 'استادکار',
+        4: 'استادی (ذِن)'
+      };
+
+      const THEMES = ['kaya-dark', 'minimal-mono', 'washi-light'];
+      const THEME_LABELS = {
+        'kaya-dark': 'تم کایا تیره (لوکس)',
+        'minimal-mono': 'تم مینیمال ابسیدین (سیاه و سفید)',
+        'washi-light': 'تم کاغذ واشی (روشن)'
+      };
+
+      const isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+      const game = {
+        N: 9,
+        topo: getTopology(9),
+        board: new Int8Array(81),
+        mode: 'ai',          // 'ai' | 'pvp'
+        aiLevel: 2,          // 1..4
+        humanColor: BLACK,   // 1 | 2
+        handicap: 0,
+        komi: 6.5,
+        turn: BLACK,
+        captures: { [BLACK]: 0, [WHITE]: 0 },
+        lastMove: -1,
+        consecutivePasses: 0,
+        historyHashes: new Set(),
+        snapshots: [],       // برای Undo
+        moveHistory: [],     // [{ moveNum, color, idx, capturedCount }]
+        moveNumberGrid: new Int16Array(81),
+        phase: 'PLAYING',    // 'PLAYING' | 'SCORING_REVIEW' | 'FINISHED'
+        deadMask: null,
+        aiBusy: false,
+        showTerritory: false,
+        showAtariWarn: true,
+        showMoveNums: false,
+        showCoords: true,
+        twoStepTouch: isCoarsePointer, // در گوشی به صورت پیش‌فرض فعال برای دقت بالا
+        hoverIdx: -1,
+        previewIdx: -1,      // نقطه انتخابی در حالت لمس دو مرحله‌ای
+        hints: [],           // [{ idx, bestReason, ... }]
+        captureBursts: [],   // انیمیشن محو شدن مهره‌های اسیرشده
+        placeAnim: null,     // انیمیشن نشستن آخرین مهره
+        themeIdx: 0
+      };
+
+      // عناصر DOM
+      const canvas = document.getElementById('gobanCanvas');
+      const ctx = canvas.getContext('2d');
+      const boardFrame = document.getElementById('boardFrame');
+
+      let layout = { cssSize: 400, dpr: 1, pad: 30, cell: 42 };
+      let woodPatternCanvas = null;
+      let woodPatternTheme = '';
+
+      function buildWoodTexture(size, theme) {
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const octx = off.getContext('2d');
+        const styles = getComputedStyle(document.documentElement);
+        const c1 = styles.getPropertyValue('--board-wood-1').trim() || '#dfb16b';
+        const c2 = styles.getPropertyValue('--board-wood-2').trim() || '#cd9b52';
+        const c3 = styles.getPropertyValue('--board-wood-3').trim() || '#bc8940';
+
+        const grad = octx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, c1);
+        grad.addColorStop(0.52, c2);
+        grad.addColorStop(1, c3);
+        octx.fillStyle = grad;
+        octx.fillRect(0, 0, size, size);
+
+        // بافت ظریف رگه‌های چوب طبیعی (یا بافت مات در تم مینیمال)
+        const isMono = theme === 'minimal-mono';
+        octx.save();
+        octx.globalAlpha = isMono ? 0.035 : 0.075;
+        for (let y = 0; y < size; y += 3) {
+          const wave = Math.sin(y * 0.024) * 8 + Math.cos(y * 0.009) * 12;
+          octx.strokeStyle = (y % 6 === 0) ? '#3d2408' : '#fff3dc';
+          if (isMono) octx.strokeStyle = (y % 6 === 0) ? '#ffffff' : '#000000';
+          octx.lineWidth = 1.2;
+          octx.beginPath();
+          octx.moveTo(0, y);
+          octx.bezierCurveTo(size * 0.33, y + wave, size * 0.66, y - wave * 0.7, size, y + wave * 0.4);
+          octx.stroke();
+        }
+        octx.restore();
+
+        // سایه ملایم لبه داخلی
+        const vig = octx.createRadialGradient(size * 0.5, size * 0.5, size * 0.32, size * 0.5, size * 0.5, size * 0.75);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, isMono ? 'rgba(0,0,0,0.34)' : 'rgba(65,38,8,0.18)');
+        octx.fillStyle = vig;
+        octx.fillRect(0, 0, size, size);
+
+        return off;
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const cssSize = Math.max(240, Math.floor(rect.width));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(cssSize * dpr);
+        canvas.height = Math.round(cssSize * dpr);
+
+        const padRatio = game.showCoords
+          ? (game.N === 19 ? 0.068 : (game.N === 13 ? 0.078 : 0.092))
+          : (game.N === 19 ? 0.044 : 0.062);
+        const pad = cssSize * padRatio;
+        const cell = (cssSize - 2 * pad) / (game.N - 1);
+
+        layout = { cssSize, dpr, pad, cell };
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if (!woodPatternCanvas || woodPatternCanvas.width !== canvas.width || woodPatternTheme !== currentTheme) {
+          woodPatternCanvas = buildWoodTexture(canvas.width, currentTheme);
+          woodPatternTheme = currentTheme;
+        }
+        renderBoard();
+      }
+
+      function drawStone(c2d, x, y, radius, color, alpha = 1) {
+        c2d.save();
+        c2d.globalAlpha = alpha;
+
+        // سایه سه‌بعدی زیر مهره
+        c2d.beginPath();
+        c2d.arc(x + radius * 0.10, y + radius * 0.14, radius * 0.98, 0, Math.PI * 2);
+        c2d.fillStyle = color === BLACK ? 'rgba(0, 0, 0, 0.46)' : 'rgba(0, 0, 0, 0.30)';
+        c2d.fill();
+
+        // بدنه مهره
+        c2d.beginPath();
+        c2d.arc(x, y, radius, 0, Math.PI * 2);
+        if (color === BLACK) {
+          const g = c2d.createRadialGradient(
+            x - radius * 0.32, y - radius * 0.32, radius * 0.08,
+            x, y, radius
+          );
+          g.addColorStop(0, '#545c6a');
+          g.addColorStop(0.35, '#23272f');
+          g.addColorStop(0.85, '#0d0f13');
+          g.addColorStop(1, '#050608');
+          c2d.fillStyle = g;
+          c2d.fill();
+          c2d.lineWidth = 0.7;
+          c2d.strokeStyle = 'rgba(255,255,255,0.14)';
+          c2d.stroke();
+        } else {
+          const g = c2d.createRadialGradient(
+            x - radius * 0.3, y - radius * 0.32, radius * 0.08,
+            x, y, radius
+          );
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.55, '#f2efe8');
+          g.addColorStop(0.88, '#dbd5c9');
+          g.addColorStop(1, '#c4bdb0');
+          c2d.fillStyle = g;
+          c2d.fill();
+          c2d.lineWidth = 0.6;
+          c2d.strokeStyle = 'rgba(0,0,0,0.16)';
+          c2d.stroke();
+        }
+        c2d.restore();
+      }
+
+      function renderBoard() {
+        const { cssSize, dpr, pad, cell } = layout;
+        const N = game.N;
+        const styles = getComputedStyle(document.documentElement);
+        const lineColor = styles.getPropertyValue('--board-line').trim() || 'rgba(34,22,8,0.82)';
+        const coordColor = styles.getPropertyValue('--board-coord').trim() || 'rgba(42,26,9,0.74)';
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+
+        if (!woodPatternCanvas || woodPatternTheme !== currentTheme) {
+          woodPatternCanvas = buildWoodTexture(canvas.width, currentTheme);
+          woodPatternTheme = currentTheme;
+        }
+
+        ctx.save();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(woodPatternCanvas, 0, 0, canvas.width, canvas.height);
+        ctx.scale(dpr, dpr);
+
+        // ۱. رسم خطوط شبکه گوبان
+        ctx.strokeStyle = lineColor;
+        for (let i = 0; i < N; i++) {
+          const pos = pad + i * cell;
+          const isBorder = (i === 0 || i === N - 1);
+          ctx.lineWidth = isBorder ? 1.55 : 1.0;
+
+          ctx.beginPath();
+          ctx.moveTo(pad, pos);
+          ctx.lineTo(pad + (N - 1) * cell, pos);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(pos, pad);
+          ctx.lineTo(pos, pad + (N - 1) * cell);
+          ctx.stroke();
+        }
+
+        // ۲. رسم نقاط ستاره (هوشی)
+        ctx.fillStyle = lineColor;
+        const hoshiRadius = Math.max(2.4, Math.min(4.2, cell * 0.11));
+        for (const [hr, hc] of game.topo.hoshiCoords) {
+          ctx.beginPath();
+          ctx.arc(pad + hc * cell, pad + hr * cell, hoshiRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ۳. رسم مختصات حاشیه
+        if (game.showCoords) {
+          const fontSize = Math.max(9, Math.min(12.5, cell * 0.34));
+          ctx.font = `700 ${fontSize}px Vazirmatn, sans-serif`;
+          ctx.fillStyle = coordColor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const offset = Math.max(13, pad * 0.54);
+
+          for (let i = 0; i < N; i++) {
+            const x = pad + i * cell;
+            const colChar = GO_COLS[i];
+            ctx.fillText(colChar, x, pad - offset);
+            ctx.fillText(colChar, x, pad + (N - 1) * cell + offset);
+
+            const y = pad + i * cell;
+            const rowLabel = toFa(N - i);
+            ctx.fillText(rowLabel, pad - offset, y);
+            ctx.fillText(rowLabel, pad + (N - 1) * cell + offset, y);
+          }
+        }
+
+        // ۴. خطوط راهنمای متقاطع (Crosshair) هنگام نشانه‌گیری
+        const aimIdx = game.previewIdx >= 0 ? game.previewIdx : game.hoverIdx;
+        if (aimIdx >= 0 && game.phase === 'PLAYING' && game.board[aimIdx] === EMPTY && !game.aiBusy) {
+          const ar = Math.floor(aimIdx / N);
+          const ac = aimIdx % N;
+          const ax = pad + ac * cell;
+          const ay = pad + ar * cell;
+
+          ctx.save();
+          ctx.strokeStyle = currentTheme === 'minimal-mono'
+            ? 'rgba(56, 189, 248, 0.45)'
+            : 'rgba(16, 185, 129, 0.48)';
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pad, ay);
+          ctx.lineTo(pad + (N - 1) * cell, ay);
+          ctx.moveTo(ax, pad);
+          ctx.lineTo(ax, pad + (N - 1) * cell);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const stoneRadius = cell * 0.468;
+
+        // ۵. نمایش گروه‌های در خطر آتاری (۱ راه تنفس) برای یادگیری آسان
+        const atariStones = new Set();
+        if (game.showAtariWarn && game.phase === 'PLAYING') {
+          const checked = new Uint8Array(game.topo.size);
+          for (let i = 0; i < game.topo.size; i++) {
+            if (game.board[i] !== EMPTY && !checked[i]) {
+              const g = inspectGroup(game.board, i, game.topo);
+              for (const s of g.stones) checked[s] = 1;
+              if (g.libertyCount === 1) {
+                for (const s of g.stones) atariStones.add(s);
+              }
+            }
+          }
+        }
+
+        // ۶. رسم تمام مهره‌های روی صفحه
+        const now = performance.now();
+        let needsNextFrame = false;
+
+        for (let idx = 0; idx < game.topo.size; idx++) {
+          const val = game.board[idx];
+          if (val === EMPTY) continue;
+          const r = Math.floor(idx / N);
+          const c = idx % N;
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+
+          let scale = 1;
+          if (game.placeAnim && game.placeAnim.idx === idx) {
+            const elapsed = now - game.placeAnim.t;
+            if (elapsed < 170) {
+              const p = elapsed / 170;
+              scale = 1.18 - 0.18 * (1 - Math.pow(1 - p, 3));
+              needsNextFrame = true;
+            } else {
+              game.placeAnim = null;
+            }
+          }
+
+          const isDead = game.phase !== 'PLAYING' && game.deadMask && game.deadMask[idx];
+          drawStone(ctx, x, y, stoneRadius * scale, val, isDead ? 0.36 : 1);
+
+          // علامت × روی سنگ‌های مرده در مرحله شمارش
+          if (isDead) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.4;
+            const d = stoneRadius * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(x - d, y - d);
+            ctx.lineTo(x + d, y + d);
+            ctx.moveTo(x + d, y - d);
+            ctx.lineTo(x - d, y + d);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // حلقه هشدار آتاری
+          if (atariStones.has(idx) && !isDead) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = Math.max(1.8, cell * 0.065);
+            ctx.beginPath();
+            ctx.arc(x, y, stoneRadius * 0.88, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // شماره حرکت یا نشانگر آخرین حرکت
+          if (game.showMoveNums && game.moveNumberGrid[idx] > 0 && !isDead) {
+            ctx.save();
+            const numFont = Math.max(8.5, Math.min(13, stoneRadius * 0.78));
+            ctx.font = `700 ${numFont}px Vazirmatn, sans-serif`;
+            ctx.fillStyle = idx === game.lastMove
+              ? '#e5a93c'
+              : (val === BLACK ? '#f8fafc' : '#111827');
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(toFa(game.moveNumberGrid[idx]), x, y + 0.5);
+            ctx.restore();
+          } else if (idx === game.lastMove && !isDead) {
+            ctx.save();
+            ctx.strokeStyle = val === BLACK ? '#f59e0b' : '#dc2626';
+            ctx.lineWidth = Math.max(2, stoneRadius * 0.17);
+            ctx.beginPath();
+            ctx.arc(x, y, stoneRadius * 0.42, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // ۷. انیمیشن موج محو شدن مهره‌های اسیرشده
+        if (game.captureBursts.length > 0) {
+          const remaining = [];
+          for (const b of game.captureBursts) {
+            const elapsed = now - b.t;
+            if (elapsed < 380) {
+              const p = elapsed / 380;
+              const r = Math.floor(b.idx / N);
+              const c = b.idx % N;
+              const x = pad + c * cell;
+              const y = pad + r * cell;
+              ctx.save();
+              ctx.globalAlpha = 1 - p;
+              ctx.strokeStyle = '#e5a93c';
+              ctx.lineWidth = 2.2 * (1 - p * 0.5);
+              ctx.beginPath();
+              ctx.arc(x, y, stoneRadius * (0.6 + p * 0.85), 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+              remaining.push(b);
+              needsNextFrame = true;
+            }
+          }
+          game.captureBursts = remaining;
+        }
+
+        // ۸. نقشه قلمرو (در حالت بررسی پایانی یا وقتی دکمه قلمرو روشن است)
+        if (game.showTerritory || game.phase === 'SCORING_REVIEW' || game.phase === 'FINISHED') {
+          let terrMap;
+          if (game.phase === 'SCORING_REVIEW' || game.phase === 'FINISHED') {
+            terrMap = calculateScore(game.board, game.topo, game.komi, game.deadMask).territoryOwner;
+          } else {
+            terrMap = estimateLiveBalance(game.board, game.topo, game.komi).territoryMap;
+          }
+
+          const markerHalf = Math.max(3.2, cell * 0.165);
+          for (let idx = 0; idx < game.topo.size; idx++) {
+            let owner = terrMap[idx];
+            // اگر سنگی مرده است، خانه زیر آن متعلق به حریفش است
+            if (owner === 0 && game.deadMask && game.deadMask[idx] && game.board[idx] !== EMPTY) {
+              owner = oppColor(game.board[idx]);
+            }
+            if (owner === 0) continue;
+            const r = Math.floor(idx / N);
+            const c = idx % N;
+            const x = pad + c * cell;
+            const y = pad + r * cell;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = owner === BLACK ? 'rgba(12, 14, 18, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeStyle = owner === BLACK ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.45)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.rect(-markerHalf, -markerHalf, markerHalf * 2, markerHalf * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // ۹. نمایش پیشنهادهای راهنمایی هوشمند (Top 3 Hints)
+        if (game.hints.length > 0 && game.phase === 'PLAYING') {
+          game.hints.forEach((h, rankIdx) => {
+            const r = Math.floor(h.idx / N);
+            const c = h.idx % N;
+            const x = pad + c * cell;
+            const y = pad + r * cell;
+            const isBest = rankIdx === 0;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, stoneRadius * (isBest ? 0.86 : 0.72), 0, Math.PI * 2);
+            ctx.fillStyle = isBest ? 'rgba(16, 185, 129, 0.30)' : 'rgba(229, 169, 60, 0.24)';
+            ctx.fill();
+            ctx.lineWidth = isBest ? 2.5 : 1.8;
+            ctx.strokeStyle = isBest ? '#10b981' : '#e5a93c';
+            ctx.stroke();
+
+            const fSize = Math.max(10, Math.min(14, stoneRadius * 0.85));
+            ctx.font = `800 ${fSize}px Vazirmatn, sans-serif`;
+            ctx.fillStyle = isBest ? '#ecfdf5' : '#fef3c7';
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = 4;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(toFa(rankIdx + 1), x, y + 0.5);
+            ctx.restore();
+          });
+        }
+
+        // ۱۰. نمایش مهره روح (Ghost / Preview Stone) هنگام نشانه‌گیری
+        if (aimIdx >= 0 && game.phase === 'PLAYING' && game.board[aimIdx] === EMPTY && !game.aiBusy && isHumanTurn()) {
+          const r = Math.floor(aimIdx / N);
+          const c = aimIdx % N;
+          const x = pad + c * cell;
+          const y = pad + r * cell;
+          drawStone(ctx, x, y, stoneRadius, game.turn, game.previewIdx >= 0 ? 0.72 : 0.44);
+
+          if (game.previewIdx === aimIdx) {
+            ctx.save();
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(x, y, stoneRadius * 1.08, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+
+        if (needsNextFrame) {
+          requestAnimationFrame(renderBoard);
+        }
+      }
+
+      /* =========================================================================
+       * ۶. جریان بازی، نوبت‌ها، هوش مصنوعی، راهنمایی و رابط کاربری
+       * ========================================================================= */
+      function showToast(msg, isError = false) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast' + (isError ? ' error' : '');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function isHumanTurn() {
+        if (game.phase !== 'PLAYING') return false;
+        if (game.mode === 'pvp') return true;
+        return game.turn === game.humanColor;
+      }
+
+      function saveSnapshot() {
+        game.snapshots.push({
+          board: new Int8Array(game.board),
+          turn: game.turn,
+          captures: { [BLACK]: game.captures[BLACK], [WHITE]: game.captures[WHITE] },
+          lastMove: game.lastMove,
+          consecutivePasses: game.consecutivePasses,
+          historyHashes: new Set(game.historyHashes),
+          moveHistory: game.moveHistory.map(m => ({ ...m })),
+          moveNumberGrid: new Int16Array(game.moveNumberGrid)
+        });
+      }
+
+      function startNewMatch(opts = {}) {
+        const N = opts.size || game.N;
+        game.N = N;
+        game.topo = getTopology(N);
+        game.board = new Int8Array(N * N);
+        game.mode = opts.mode || game.mode;
+        game.aiLevel = opts.aiLevel || game.aiLevel;
+        game.handicap = opts.handicap !== undefined ? opts.handicap : 0;
+        game.komi = game.handicap > 0 ? 0.5 : 6.5;
+
+        if (game.mode === 'ai') {
+          let chosenColor = opts.humanColor !== undefined ? opts.humanColor : BLACK;
+          if (chosenColor === 0) chosenColor = Math.random() < 0.5 ? BLACK : WHITE;
+          game.humanColor = chosenColor;
+        } else {
+          game.humanColor = BLACK;
+        }
+
+        // چیدن مهره‌های آوانس (Handicap) برای سیاه
+        if (game.handicap > 0) {
+          const hPts = getHandicapPoints(N, game.handicap);
+          for (const pt of hPts) game.board[pt] = BLACK;
+          game.turn = WHITE;
+        } else {
+          game.turn = BLACK;
+        }
+
+        game.captures = { [BLACK]: 0, [WHITE]: 0 };
+        game.lastMove = -1;
+        game.consecutivePasses = 0;
+        game.historyHashes = new Set([computeBoardHash(game.board, game.topo)]);
+        game.snapshots = [];
+        game.moveHistory = [];
+        game.moveNumberGrid = new Int16Array(N * N);
+        game.phase = 'PLAYING';
+        game.deadMask = null;
+        game.aiBusy = false;
+        game.hoverIdx = -1;
+        game.previewIdx = -1;
+        game.hints = [];
+        game.captureBursts = [];
+        game.placeAnim = null;
+
+        // روی صفحه‌های بزرگ‌تر در موبایل به طور خودکار لمس دقیق روشن شود
+        if (isCoarsePointer && N >= 13) {
+          game.twoStepTouch = true;
+          syncToggleUI();
+        }
+
+        hideTouchConfirm();
+        document.getElementById('scoringBanner').classList.remove('visible');
+        document.getElementById('modalResult').classList.remove('open');
+        document.getElementById('hintCandidatesBox').classList.remove('visible');
+
+        setCoachMessage(
+          'شروع مسابقه جدید',
+          game.handicap > 0
+            ? `بازی با ${toFa(game.handicap)} مهره کمکی برای سیاه آغاز شد (کومی ۰.۵) و نوبت سفید است.`
+            : `صفحه ${toFa(N)}×${toFa(N)} آماده است. گوشه‌ها و نقاط ستاره بهترین انتخاب برای حرکات نخست هستند.`
+        );
+
+        resizeCanvas();
+        updateHUD();
+        maybeTriggerAI();
+      }
+
+      function executePlay(idx, isFromAI = false) {
+        if (game.phase !== 'PLAYING') return false;
+        if (game.aiBusy && !isFromAI) return false;
+
+        // اگر حرکت پاس است (idx === -1)
+        if (idx === -1) {
+          saveSnapshot();
+          const mover = game.turn;
+          game.consecutivePasses++;
+          game.lastMove = -1;
+          game.moveHistory.push({
+            moveNum: game.moveHistory.length + 1,
+            color: mover,
+            idx: -1,
+            capturedCount: 0
+          });
+          game.hints = [];
+          hideTouchConfirm();
+          document.getElementById('hintCandidatesBox').classList.remove('visible');
+          sfx.playPass();
+
+          const moverName = mover === BLACK ? 'سیاه' : 'سفید';
+          if (game.consecutivePasses >= 2) {
+            enterScoringReview();
+            return true;
+          }
+
+          game.turn = oppColor(game.turn);
+          setCoachMessage(
+            `${moverName} نوبت را رد کرد (Pass)`,
+            isFromAI
+              ? 'هوش مصنوعی معتقد است مرزهای قلمرو کامل شده‌اند. اگر شما هم حرکت سودمندی ندارید «رد نوبت» را بزنید تا امتیازها شمرده شوند.'
+              : 'نوبت به حریف واگذار شد. با دو رد نوبت متوالی، بازی وارد شمارش امتیاز می‌شود.'
+          );
+          updateHUD();
+          renderBoard();
+          maybeTriggerAI();
+          return true;
+        }
+
+        const res = attemptMove(game.board, idx, game.turn, game.topo, game.historyHashes);
+        if (!res.ok) {
+          if (!isFromAI) {
+            if (res.reason === 'occupied') {
+              showToast('این تقاطع قبلاً پر شده است!', true);
+            } else if (res.reason === 'suicide') {
+              showToast('حرکت خودکشی مجاز نیست — این خانه هیچ راه تنفسی ندارد!', true);
+              setCoachMessage(
+                'چرا این حرکت مجاز نبود؟ (قانون منع خودکشی)',
+                'در بازی گو نمی‌توانید مهره خود را جایی بگذارید که ۰ راه تنفس داشته باشد، مگر اینکه با همان حرکت مهره‌های بی‌نفسِ حریف را اسیر کنید.'
+              );
+            } else if (res.reason === 'ko') {
+              showToast('قانون کو (Ko): تکرار فوری وضعیت قبلی مجاز نیست؛ ابتدا در جای دیگری بازی کنید!', true);
+              setCoachMessage(
+                'قانون کو (Ko) فعال شد!',
+                'برای جلوگیری از حلقه بی‌پایان، نمی‌توانید بلافاصله مهره را پس بگیرید. ابتدا یک تهدید در بخش دیگری از تخته ایجاد کنید و در نوبت بعد برگردید.'
+              );
+            }
+          }
+          return false;
+        }
+
+        saveSnapshot();
+        const mover = game.turn;
+        game.board = res.board;
+        game.historyHashes.add(res.hash);
+        game.lastMove = idx;
+        game.consecutivePasses = 0;
+        game.captures[mover] += res.captured.length;
+
+        const moveNum = game.moveHistory.length + 1;
+        game.moveHistory.push({
+          moveNum,
+          color: mover,
+          idx,
+          capturedCount: res.captured.length
+        });
+        for (const cIdx of res.captured) {
+          game.moveNumberGrid[cIdx] = 0;
+          game.captureBursts.push({ idx: cIdx, t: performance.now() });
+        }
+        game.moveNumberGrid[idx] = moveNum;
+        game.placeAnim = { idx, t: performance.now() };
+        game.hints = [];
+        game.previewIdx = -1;
+        hideTouchConfirm();
+        document.getElementById('hintCandidatesBox').classList.remove('visible');
+
+        sfx.playStone(res.captured.length > 0);
+        game.turn = oppColor(game.turn);
+
+        updateContextualCoachFeedback(mover, idx, res.captured.length);
+        updateHUD();
+        renderBoard();
+        maybeTriggerAI();
+        return true;
+      }
+
+      function updateContextualCoachFeedback(mover, idx, capturedCount) {
+        const coord = idxToCoord(idx, game.N);
+        const moverLabel = mover === BLACK ? 'سیاه' : 'سفید';
+
+        // بررسی آیا گروهی از بازیکن فعلی در آتاری قرار گرفته است؟
+        if (isHumanTurn()) {
+          let humanAtariCount = 0;
+          const checked = new Uint8Array(game.topo.size);
+          for (let i = 0; i < game.topo.size; i++) {
+            if (game.board[i] === game.turn && !checked[i]) {
+              const g = inspectGroup(game.board, i, game.topo);
+              for (const s of g.stones) checked[s] = 1;
+              if (g.libertyCount === 1) humanAtariCount += g.stones.length;
+            }
+          }
+          if (humanAtariCount > 0) {
+            setCoachMessage(
+              `⚠️ هشدار آتاری پس از حرکت ${coord}`,
+              `${toFa(humanAtariCount)} مهره شما تنها ۱ راه تنفس دارند! یا آن‌ها را نجات دهید، یا مهره مهاجم را اسیر کنید.`
+            );
+            return;
+          }
+        }
+
+        if (capturedCount > 0) {
+          setCoachMessage(
+            `شکار در ${coord} توسط ${moverLabel}`,
+            `${toFa(capturedCount)} مهره حریف تمام راه‌های تنفس خود را از دست دادند و از صفحه خارج شدند.`
+          );
+        } else {
+          setCoachMessage(
+            `حرکت ${toFa(game.moveHistory.length)}: ${moverLabel} در ${coord}`,
+            isHumanTurn()
+              ? 'نوبت شماست. اگر برای انتخاب بهترین نقطه نیاز به تحلیل دارید، دکمه «راهنمایی 💡» را بزنید.'
+              : 'هوش مصنوعی در حال بررسی پاسخ مناسب است...'
+          );
+        }
+      }
+
+      function maybeTriggerAI() {
+        if (game.phase !== 'PLAYING' || game.mode !== 'ai') return;
+        if (game.turn === game.humanColor) return;
+
+        game.aiBusy = true;
+        const pill = document.getElementById('aiThinkingPill');
+        document.getElementById('aiThinkingText').textContent = `هوش مصنوعی (${LEVEL_NAMES[game.aiLevel]}) در حال تفکر...`;
+        pill.classList.add('visible');
+        updateHUD();
+
+        const delay = game.aiLevel >= 3 ? 90 : 240;
+        setTimeout(() => {
+          if (game.phase !== 'PLAYING' || game.turn === game.humanColor) {
+            game.aiBusy = false;
+            pill.classList.remove('visible');
+            updateHUD();
+            return;
+          }
+          const decision = analyzePosition(game, game.aiLevel, false);
+          pill.classList.remove('visible');
+          game.aiBusy = false;
+
+          if (decision.shouldPass || decision.bestMove < 0) {
+            executePlay(-1, true);
+          } else {
+            executePlay(decision.bestMove, true);
+          }
+        }, delay);
+      }
+
+      // دکمه راهنمایی هوشمند (Hint)
+      function requestSmartHint() {
+        if (game.phase !== 'PLAYING' || game.aiBusy || !isHumanTurn()) return;
+
+        const analysis = analyzePosition(game, 4, true);
+        const candBox = document.getElementById('hintCandidatesBox');
+        candBox.innerHTML = '';
+
+        if (analysis.shouldPass || analysis.topMoves.length === 0) {
+          game.hints = [];
+          setCoachMessage(
+            `💡 ${analysis.passReason.title}`,
+            analysis.passReason.detail
+          );
+          document.getElementById('coachBadge').textContent = 'پیشنهاد: رد نوبت';
+          renderBoard();
+          showToast('پیشنهاد مربی: رد نوبت (Pass)');
+          return;
+        }
+
+        game.hints = analysis.topMoves;
+        const best = game.hints[0];
+        const bestCoord = idxToCoord(best.idx, game.N);
+
+        setCoachMessage(
+          `💡 پیشنهاد اول (${bestCoord}): ${best.bestReason.title}`,
+          best.bestReason.detail
+        );
+        document.getElementById('coachBadge').textContent = `بهترین: ${bestCoord}`;
+
+        game.hints.forEach((h, i) => {
+          const coord = idxToCoord(h.idx, game.N);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'hint-chip';
+          chip.textContent = `${toFa(i + 1)}. بازی در ${coord}`;
+          chip.addEventListener('click', () => {
+            executePlay(h.idx, false);
+          });
+          candBox.appendChild(chip);
+        });
+        candBox.classList.add('visible');
+        renderBoard();
+      }
+
+      // واگرد (Undo)
+      function performUndo() {
+        if (game.aiBusy || game.snapshots.length === 0) return;
+
+        // اگر در مرحله شمارش بودیم، برگردیم به بازی
+        if (game.phase === 'SCORING_REVIEW' || game.phase === 'FINISHED') {
+          game.phase = 'PLAYING';
+          game.deadMask = null;
+          document.getElementById('scoringBanner').classList.remove('visible');
+          document.getElementById('modalResult').classList.remove('open');
+        }
+
+        // در بازی با هوش مصنوعی، اگر نوبت انسان است ۲ حرکت (حرکت AI + حرکت انسان) را برگردانیم
+        let steps = 1;
+        if (game.mode === 'ai' && game.snapshots.length >= 2 && game.turn === game.humanColor) {
+          steps = 2;
+        }
+
+        let snap = null;
+        for (let i = 0; i < steps && game.snapshots.length > 0; i++) {
+          snap = game.snapshots.pop();
+        }
+        if (!snap) return;
+
+        game.board = snap.board;
+        game.turn = snap.turn;
+        game.captures = snap.captures;
+        game.lastMove = snap.lastMove;
+        game.consecutivePasses = snap.consecutivePasses;
+        game.historyHashes = snap.historyHashes;
+        game.moveHistory = snap.moveHistory;
+        game.moveNumberGrid = snap.moveNumberGrid;
+        game.hints = [];
+        game.previewIdx = -1;
+        hideTouchConfirm();
+        document.getElementById('hintCandidatesBox').classList.remove('visible');
+
+        setCoachMessage('واگرد انجام شد', 'وضعیت صفحه به نوبت قبلی بازگردانده شد.');
+        updateHUD();
+        renderBoard();
+      }
+
+      // مرحله بررسی نهایی قلمرو و سنگ‌های مرده پس از دو پاس متوالی
+      function enterScoringReview() {
+        game.phase = 'SCORING_REVIEW';
+        game.deadMask = autoDetectDeadMask(game.board, game.topo);
+        game.hints = [];
+        hideTouchConfirm();
+
+        document.getElementById('scoringBanner').classList.add('visible');
+        updateScoringLiveText();
+        setCoachMessage(
+          '🏁 پایان حرکات — بررسی قلمرو روی صفحه',
+          'مربع‌های سیاه و سفید روی صفحه قلمرو هر بازیکن را نشان می‌دهند. اگر مهره مرده‌ای جا مانده روی آن بزنید، سپس «تأیید و اعلام برنده» را انتخاب کنید.'
+        );
+        updateHUD();
+        renderBoard();
+      }
+
+      function updateScoringLiveText() {
+        if (!game.deadMask) return;
+        const sc = calculateScore(game.board, game.topo, game.komi, game.deadMask);
+        const leader = sc.winner === BLACK ? 'سیاه' : 'سفید';
+        document.getElementById('scoringLiveSummary').textContent =
+          `شمارش فعلی — سیاه: ${toFa(sc.blackTotal)} امتیاز | سفید: ${toFa(sc.whiteTotal)} امتیاز (${leader} با اختلاف ${toFa(sc.margin)} پیش است). برای تغییر وضعیت سنگ‌های مرده روی آن‌ها بزنید.`;
+      }
+
+      function finalizeMatchResult(resignedColor = null) {
+        game.phase = 'FINISHED';
+        document.getElementById('scoringBanner').classList.remove('visible');
+        sfx.playWin();
+
+        const modal = document.getElementById('modalResult');
+        const banner = document.getElementById('resultHeadlineBanner');
+        const boxB = document.getElementById('resBoxBlack');
+        const boxW = document.getElementById('resBoxWhite');
+        boxB.classList.remove('winner');
+        boxW.classList.remove('winner');
+
+        if (resignedColor) {
+          const winColor = oppColor(resignedColor);
+          const winName = winColor === BLACK ? 'سیاه' : 'سفید';
+          const loseName = resignedColor === BLACK ? 'سیاه' : 'سفید';
+          banner.textContent = `🏆 پیروزی ${winName} (با تسلیم ${loseName})`;
+          (winColor === BLACK ? boxB : boxW).classList.add('winner');
+
+          const sc = calculateScore(game.board, game.topo, game.komi, autoDetectDeadMask(game.board, game.topo));
+          fillScoreBoxes(sc);
+        } else {
+          if (!game.deadMask) game.deadMask = autoDetectDeadMask(game.board, game.topo);
+          const sc = calculateScore(game.board, game.topo, game.komi, game.deadMask);
+          const winName = sc.winner === BLACK ? 'سیاه' : 'سفید';
+          banner.textContent = `🏆 پیروزی ${winName} با اختلاف ${toFa(sc.margin)} امتیاز!`;
+          (sc.winner === BLACK ? boxB : boxW).classList.add('winner');
+          fillScoreBoxes(sc);
+        }
+
+        modal.classList.add('open');
+        updateHUD();
+        renderBoard();
+      }
+
+      function fillScoreBoxes(sc) {
+        document.getElementById('resTerrBlack').textContent = toFa(sc.blackTerritory);
+        document.getElementById('resStonesBlack').textContent = toFa(sc.blackStones);
+        document.getElementById('resCapBlack').textContent = toFa(game.captures[BLACK] + sc.deadWhite);
+        document.getElementById('resTotalBlack').textContent = toFa(sc.blackTotal);
+
+        document.getElementById('resTerrWhite').textContent = toFa(sc.whiteTerritory);
+        document.getElementById('resStonesWhite').textContent = toFa(sc.whiteStones);
+        document.getElementById('resKomiWhite').textContent = toFa(sc.komi);
+        document.getElementById('resTotalWhite').textContent = toFa(sc.whiteTotal);
+      }
+
+      function setCoachMessage(headline, body) {
+        document.getElementById('coachHeadline').textContent = headline;
+        document.getElementById('coachBody').textContent = body;
+      }
+
+      function updateHUD() {
+        const sizeFa = `${toFa(game.N)}×${toFa(game.N)}`;
+        const modeDesc = game.mode === 'ai' ? LEVEL_NAMES[game.aiLevel] : 'دونفره';
+        document.getElementById('headerModeLabel').textContent = `${sizeFa} • ${modeDesc}`;
+        document.getElementById('headerMoveCounter').textContent = `حرکت ${toFa(game.moveHistory.length)}`;
+        document.getElementById('komiInfoLabel').textContent = `روش مساحتی • کومی ${toFa(game.komi)}`;
+
+        // کارت بازیکنان
+        const cardB = document.getElementById('cardBlack');
+        const cardW = document.getElementById('cardWhite');
+        cardB.classList.toggle('active-turn', game.phase === 'PLAYING' && game.turn === BLACK);
+        cardW.classList.toggle('active-turn', game.phase === 'PLAYING' && game.turn === WHITE);
+
+        if (game.mode === 'ai') {
+          document.getElementById('roleBlack').textContent = game.humanColor === BLACK ? '(شما)' : `(${LEVEL_NAMES[game.aiLevel]})`;
+          document.getElementById('roleWhite').textContent = game.humanColor === WHITE ? '(شما)' : `(${LEVEL_NAMES[game.aiLevel]})`;
+        } else {
+          document.getElementById('roleBlack').textContent = '(بازیکن ۱)';
+          document.getElementById('roleWhite').textContent = '(بازیکن ۲)';
+        }
+
+        document.getElementById('statusBlack').textContent =
+          game.phase !== 'PLAYING' ? 'پایان بازی' : (game.turn === BLACK ? 'نوبت حرکت...' : 'منتظر');
+        document.getElementById('statusWhite').textContent =
+          game.phase !== 'PLAYING' ? `کومی +${toFa(game.komi)}` : (game.turn === WHITE ? 'نوبت حرکت...' : `کومی +${toFa(game.komi)}`);
+
+        document.getElementById('capturesBlack').textContent = `اسیر: ${toFa(game.captures[BLACK])}`;
+        document.getElementById('capturesWhite').textContent = `اسیر: ${toFa(game.captures[WHITE])}`;
+
+        // تخمین زنده قلمرو و نوار موازنه
+        const live = (game.phase === 'SCORING_REVIEW' || game.phase === 'FINISHED')
+          ? (() => {
+              const sc = calculateScore(game.board, game.topo, game.komi, game.deadMask);
+              return { blackEst: sc.blackTotal, whiteEst: sc.whiteTotal };
+            })()
+          : estimateLiveBalance(game.board, game.topo, game.komi);
+
+        document.getElementById('estBlack').textContent = `تخمین: ${toFa(live.blackEst)}`;
+        document.getElementById('estWhite').textContent = `تخمین: ${toFa(live.whiteEst)}`;
+
+        const sumEst = Math.max(1, live.blackEst + live.whiteEst);
+        const blackPct = Math.min(92, Math.max(8, (live.blackEst / sumEst) * 100));
+        document.getElementById('balanceBlackFill').style.width = `${blackPct.toFixed(1)}%`;
+
+        const diff = live.blackEst - live.whiteEst;
+        document.getElementById('balanceTextRight').textContent =
+          Math.abs(diff) < 0.4
+            ? 'موازنه کاملاً نزدیک'
+            : (diff > 0 ? `برتری تخمینی سیاه (+${toFa(Math.abs(diff))})` : `برتری تخمینی سفید (+${toFa(Math.abs(diff))})`);
+        document.getElementById('balanceTextLeft').textContent = `کومی سفید: +${toFa(game.komi)}`;
+
+        // وضعیت دکمه‌ها
+        const canAct = game.phase === 'PLAYING' && !game.aiBusy && isHumanTurn();
+        document.getElementById('btnHint').disabled = !canAct;
+        document.getElementById('btnPass').disabled = !canAct;
+        document.getElementById('btnUndo').disabled = game.aiBusy || game.snapshots.length === 0;
+        document.getElementById('btnResignOrScore').disabled = game.phase !== 'PLAYING' || game.aiBusy;
+        document.getElementById('btnTerritory').classList.toggle('active-mode', game.showTerritory);
+
+        // بازسازی تاریخچه حرکات
+        const histEl = document.getElementById('historyContainer');
+        if (game.moveHistory.length === 0) {
+          histEl.innerHTML = '<span style="font-size:0.76rem;color:var(--text-muted);">هنوز حرکتی ثبت نشده است.</span>';
+        } else {
+          const recent = game.moveHistory.slice(-24);
+          histEl.innerHTML = recent.map((m, i) => {
+            const isLast = i === recent.length - 1;
+            const dotClass = m.color === BLACK ? 'dot-b' : 'dot-w';
+            const coord = idxToCoord(m.idx, game.N);
+            const capTxt = m.capturedCount > 0 ? ` (+${toFa(m.capturedCount)})` : '';
+            return `<span class="move-tag${isLast ? ' latest' : ''}"><span class="${dotClass}"></span>${toFa(m.moveNum)}. ${coord}${capTxt}</span>`;
+          }).join('');
+          histEl.scrollTop = histEl.scrollHeight;
+        }
+      }
+
+      /* =========================================================================
+       * ۷. مدیریت دقیق رویدادهای لمسی موبایل و ماوس دسکتاپ روی Canvas
+       * ========================================================================= */
+      function clientPointToBoardIdx(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        const col = Math.round((x - layout.pad) / layout.cell);
+        const row = Math.round((y - layout.pad) / layout.cell);
+        if (col < 0 || col >= game.N || row < 0 || row >= game.N) return -1;
+
+        const ix = layout.pad + col * layout.cell;
+        const iy = layout.pad + row * layout.cell;
+        const dist = Math.hypot(x - ix, y - iy);
+        if (dist > layout.cell * 0.68) return -1;
+        return row * game.N + col;
+      }
+
+      function showTouchConfirmFor(idx) {
+        game.previewIdx = idx;
+        const bar = document.getElementById('touchConfirmBar');
+        const coord = idxToCoord(idx, game.N);
+        document.getElementById('previewCoordLabel').textContent = coord;
+
+        // پیش‌نمایش تعداد راه‌های تنفس یا شکار احتمالی
+        const sim = attemptMove(game.board, idx, game.turn, game.topo, game.historyHashes);
+        const infoEl = document.getElementById('previewLibertyInfo');
+        if (!sim.ok) {
+          infoEl.textContent = sim.reason === 'ko' ? '(ممنوع: قانون کو)' : '(ممنوع: خودکشی)';
+          infoEl.style.color = 'var(--danger)';
+        } else {
+          const grp = inspectGroup(sim.board, idx, game.topo);
+          const capNote = sim.captured.length > 0 ? ` • شکار ${toFa(sim.captured.length)} مهره!` : '';
+          infoEl.textContent = `(${toFa(grp.libertyCount)} راه تنفس${capNote})`;
+          infoEl.style.color = sim.captured.length > 0 ? 'var(--emerald)' : 'var(--text-secondary)';
+        }
+
+        bar.classList.add('visible');
+        renderBoard();
+      }
+
+      function hideTouchConfirm() {
+        game.previewIdx = -1;
+        document.getElementById('touchConfirmBar').classList.remove('visible');
+      }
+
+      let activePointerId = null;
+
+      canvas.addEventListener('pointerdown', e => {
+        sfx.init();
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture?.(e.pointerId);
+
+        const idx = clientPointToBoardIdx(e.clientX, e.clientY);
+
+        // در مرحله شمارش نهایی: کلیک روی سنگ، کل گروه را زنده/مرده می‌کند
+        if (game.phase === 'SCORING_REVIEW') {
+          if (idx >= 0 && game.board[idx] !== EMPTY && game.deadMask) {
+            const grp = inspectGroup(game.board, idx, game.topo);
+            const newVal = game.deadMask[idx] ? 0 : 1;
+            for (const s of grp.stones) game.deadMask[s] = newVal;
+            sfx.playStone(false);
+            updateScoringLiveText();
+            updateHUD();
+            renderBoard();
+          }
+          return;
+        }
+
+        if (game.phase !== 'PLAYING' || game.aiBusy || !isHumanTurn()) return;
+
+        const useTwoStep = game.twoStepTouch;
+        if (useTwoStep && idx >= 0 && game.board[idx] === EMPTY) {
+          // اگر دوباره روی همان خانه پیش‌نمایش زده شد، بلافاصله ثبت کن!
+          if (game.previewIdx === idx) {
+            activePointerId = null;
+            executePlay(idx, false);
+            return;
+          }
+          showTouchConfirmFor(idx);
+        } else if (!useTwoStep) {
+          game.hoverIdx = idx;
+          renderBoard();
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (game.phase !== 'PLAYING' || game.aiBusy || !isHumanTurn()) return;
+        const idx = clientPointToBoardIdx(e.clientX, e.clientY);
+
+        if (activePointerId === e.pointerId && game.twoStepTouch) {
+          if (idx >= 0 && game.board[idx] === EMPTY && idx !== game.previewIdx) {
+            showTouchConfirmFor(idx);
+          }
+        } else if (e.pointerType === 'mouse' || activePointerId === e.pointerId) {
+          if (idx !== game.hoverIdx) {
+            game.hoverIdx = idx;
+            renderBoard();
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerup', e => {
+        if (activePointerId !== e.pointerId) return;
+        activePointerId = null;
+        canvas.releasePointerCapture?.(e.pointerId);
+
+        if (game.phase !== 'PLAYING' || game.aiBusy || !isHumanTurn()) return;
+        if (game.twoStepTouch) return; // در حالت دو مرحله‌ای با دکمه تأیید یا ضربه دوم ثبت می‌شود
+
+        const idx = clientPointToBoardIdx(e.clientX, e.clientY);
+        if (e.pointerType !== 'mouse') game.hoverIdx = -1;
+        if (idx >= 0) {
+          executePlay(idx, false);
+        } else {
+          renderBoard();
+        }
+      });
+
+      canvas.addEventListener('pointerleave', e => {
+        if (e.pointerType === 'mouse' && game.hoverIdx !== -1) {
+          game.hoverIdx = -1;
+          renderBoard();
+        }
+      });
+
+      document.getElementById('btnConfirmTouch').addEventListener('click', () => {
+        if (game.previewIdx >= 0) {
+          executePlay(game.previewIdx, false);
+        }
+      });
+
+      document.getElementById('btnCancelTouch').addEventListener('click', () => {
+        hideTouchConfirm();
+        renderBoard();
+      });
+
+      /* =========================================================================
+       * ۸. پازل‌های مینی‌تخته تعاملی داخل بخش آموزش
+       * ========================================================================= */
+      function setupInteractivePuzzles() {
+        // پازل ۱: شکار دو مهره سفید در آتاری روی صفحه ۵×۵
+        const capCanvas = document.getElementById('puzzleCaptureCanvas');
+        const capCtx = capCanvas.getContext('2d');
+        const capStatus = document.getElementById('puzzleCaptureStatus');
+        const pTopo = getTopology(5);
+        let pCapBoard = new Int8Array(25);
+        let pCapSolved = false;
+
+        function resetCapPuzzle() {
+          pCapBoard = new Int8Array(25);
+          // دو مهره سفید در (2,2)=12 و (2,1)=11
+          pCapBoard[12] = WHITE;
+          pCapBoard[11] = WHITE;
+          // سیاه اطرافشان را گرفته به جز (2,3)=13 که تنها راه تنفس است!
+          pCapBoard[6] = BLACK;  // (1,1)
+          pCapBoard[7] = BLACK;  // (1,2)
+          pCapBoard[10] = BLACK; // (2,0)
+          pCapBoard[16] = BLACK; // (3,1)
+          pCapBoard[17] = BLACK; // (3,2)
+          pCapSolved = false;
+          capStatus.textContent = 'نوبت سیاه: آخرین راه تنفس دو مهره سفید را پیدا کنید و ببندید!';
+          capStatus.style.color = 'var(--accent)';
+          drawMiniBoard(capCtx, capCanvas, pCapBoard, 5, pCapSolved ? -1 : 13, false);
+        }
+
+        capCanvas.addEventListener('click', e => {
+          if (pCapSolved) return;
+          const idx = miniCanvasPointToIdx(capCanvas, e.clientX, e.clientY, 5);
+          if (idx < 0 || pCapBoard[idx] !== EMPTY) return;
+          if (idx === 13) {
+            const res = attemptMove(pCapBoard, 13, BLACK, pTopo, null);
+            pCapBoard = res.board;
+            pCapSolved = true;
+            sfx.playStone(true);
+            capStatus.textContent = '🎉 آفرین! هر دو مهره سفید بدون راه تنفس ماندند و اسیر شدند!';
+            capStatus.style.color = 'var(--emerald)';
+            drawMiniBoard(capCtx, capCanvas, pCapBoard, 5, -1, false);
+          } else {
+            sfx.playPass();
+            capStatus.textContent = 'دقت کنید! تقاطع خالیِ سمت چپِ گروه سفید هنوز باز است؛ دقیقاً روی همان تقاطع بزنید.';
+            capStatus.style.color = 'var(--danger)';
+          }
+        });
+        document.getElementById('resetPuzzleCapture').addEventListener('click', resetCapPuzzle);
+
+        // پازل ۲: ساخت دو چشم حقیقی روی صفحه ۵×۵
+        const eyeCanvas = document.getElementById('puzzleEyesCanvas');
+        const eyeCtx = eyeCanvas.getContext('2d');
+        const eyeStatus = document.getElementById('puzzleEyesStatus');
+        let pEyeBoard = new Int8Array(25);
+        let pEyeSolved = false;
+
+        function resetEyePuzzle() {
+          pEyeBoard = new Int8Array(25);
+          // گروه سیاه در لبه پایین: خانه‌های خالی داخلی در (4,0)=20، (4,1)=21، (4,2)=22
+          // دیوار سیاه دور آن: (3,0)=15, (3,1)=16, (3,2)=17, (3,3)=18, (4,3)=23
+          pEyeBoard[15] = BLACK;
+          pEyeBoard[16] = BLACK;
+          pEyeBoard[17] = BLACK;
+          pEyeBoard[18] = BLACK;
+          pEyeBoard[23] = BLACK;
+          // محاصره بیرونی توسط سفید
+          pEyeBoard[10] = WHITE;
+          pEyeBoard[11] = WHITE;
+          pEyeBoard[12] = WHITE;
+          pEyeBoard[13] = WHITE;
+          pEyeBoard[14] = WHITE;
+          pEyeBoard[19] = WHITE;
+          pEyeBoard[24] = WHITE;
+          pEyeSolved = false;
+          eyeStatus.textContent = 'با گذاشتن ۱ مهره سیاه در نقطه میانی پایین، فضای ۳ خانه‌ای را به «دو چشم جدا» تقسیم کنید!';
+          eyeStatus.style.color = 'var(--accent)';
+          drawMiniBoard(eyeCtx, eyeCanvas, pEyeBoard, 5, -1, false);
+        }
+
+        eyeCanvas.addEventListener('click', e => {
+          if (pEyeSolved) return;
+          const idx = miniCanvasPointToIdx(eyeCanvas, e.clientX, e.clientY, 5);
+          if (idx < 0 || pEyeBoard[idx] !== EMPTY) return;
+          // نقطه حیاتی تقسیم به دو چشم خانه (4,1) = اندیس 21 است!
+          if (idx === 21) {
+            pEyeBoard[21] = BLACK;
+            pEyeSolved = true;
+            sfx.playStone(true);
+            eyeStatus.textContent = '🎉 عالی! اکنون سیاه دو چشم مستقل در گوشه دارد و سفید هرگز نمی‌تواند این گروه را بکشد!';
+            eyeStatus.style.color = 'var(--emerald)';
+            drawMiniBoard(eyeCtx, eyeCanvas, pEyeBoard, 5, -1, true);
+          } else {
+            sfx.playPass();
+            eyeStatus.textContent = 'اگر در کناره‌ها بازی کنید فقط ۱ چشم باقی می‌ماند؛ دقیقاً نقطه وسط بین سه خانه خالی پایین را انتخاب کنید!';
+            eyeStatus.style.color = 'var(--danger)';
+          }
+        });
+        document.getElementById('resetPuzzleEyes').addEventListener('click', resetEyePuzzle);
+
+        return { resetCapPuzzle, resetEyePuzzle };
+      }
+
+      function miniCanvasPointToIdx(cEl, clientX, clientY, N) {
+        const rect = cEl.getBoundingClientRect();
+        const scaleX = cEl.width / rect.width;
+        const scaleY = cEl.height / rect.height;
+        const x = (clientX - rect.left) * scaleX;
+        const y = (clientY - rect.top) * scaleY;
+        const pad = 26;
+        const cell = (cEl.width - 2 * pad) / (N - 1);
+        const col = Math.round((x - pad) / cell);
+        const row = Math.round((y - pad) / cell);
+        if (col < 0 || col >= N || row < 0 || row >= N) return -1;
+        return row * N + col;
+      }
+
+      function drawMiniBoard(c2d, cEl, bArr, N, subtlePulseIdx = -1, highlightEyes = false) {
+        const w = cEl.width;
+        const pad = 26;
+        const cell = (w - 2 * pad) / (N - 1);
+        c2d.clearRect(0, 0, w, w);
+
+        const g = c2d.createLinearGradient(0, 0, w, w);
+        g.addColorStop(0, '#dfb16b');
+        g.addColorStop(1, '#c59247');
+        c2d.fillStyle = g;
+        c2d.fillRect(0, 0, w, w);
+
+        c2d.strokeStyle = 'rgba(36, 23, 8, 0.82)';
+        c2d.lineWidth = 1.2;
+        for (let i = 0; i < N; i++) {
+          const p = pad + i * cell;
+          c2d.beginPath(); c2d.moveTo(pad, p); c2d.lineTo(w - pad, p); c2d.stroke();
+          c2d.beginPath(); c2d.moveTo(p, pad); c2d.lineTo(p, w - pad); c2d.stroke();
+        }
+
+        const rStone = cell * 0.44;
+        for (let i = 0; i < N * N; i++) {
+          if (bArr[i] === EMPTY) continue;
+          const r = Math.floor(i / N);
+          const c = i % N;
+          drawStone(c2d, pad + c * cell, pad + r * cell, rStone, bArr[i], 1);
+        }
+
+        if (subtlePulseIdx >= 0) {
+          const r = Math.floor(subtlePulseIdx / N);
+          const c = subtlePulseIdx % N;
+          c2d.save();
+          c2d.strokeStyle = 'rgba(220, 38, 38, 0.65)';
+          c2d.setLineDash([3, 3]);
+          c2d.lineWidth = 2;
+          c2d.beginPath();
+          c2d.arc(pad + c * cell, pad + r * cell, rStone * 0.65, 0, Math.PI * 2);
+          c2d.stroke();
+          c2d.restore();
+        }
+
+        if (highlightEyes) {
+          for (const eyeIdx of [20, 22]) {
+            const r = Math.floor(eyeIdx / N);
+            const c = eyeIdx % N;
+            c2d.save();
+            c2d.fillStyle = 'rgba(16, 185, 129, 0.36)';
+            c2d.strokeStyle = '#059669';
+            c2d.lineWidth = 2;
+            c2d.beginPath();
+            c2d.arc(pad + c * cell, pad + r * cell, rStone * 0.58, 0, Math.PI * 2);
+            c2d.fill();
+            c2d.stroke();
+            c2d.restore();
+          }
+        }
+      }
+
+      /* =========================================================================
+       * ۹. اتصال دکمه‌ها، کلیدها، تم‌ها و مودال‌ها
+       * ========================================================================= */
+      function syncToggleUI() {
+        document.getElementById('switchTouchPrecision').classList.toggle('on', game.twoStepTouch);
+        document.getElementById('switchAtariWarn').classList.toggle('on', game.showAtariWarn);
+        document.getElementById('switchMoveNums').classList.toggle('on', game.showMoveNums);
+        document.getElementById('switchCoords').classList.toggle('on', game.showCoords);
+      }
+
+      document.getElementById('toggleTouchPrecision').addEventListener('click', () => {
+        game.twoStepTouch = !game.twoStepTouch;
+        if (!game.twoStepTouch) hideTouchConfirm();
+        syncToggleUI();
+        renderBoard();
+        showToast(game.twoStepTouch ? 'حالت لمس دقیق (تأیید دو مرحله‌ای) فعال شد' : 'حالت تک‌لمسی سریع فعال شد');
+      });
+
+      document.getElementById('toggleAtariWarn').addEventListener('click', () => {
+        game.showAtariWarn = !game.showAtariWarn;
+        syncToggleUI();
+        renderBoard();
+      });
+
+      document.getElementById('toggleMoveNums').addEventListener('click', () => {
+        game.showMoveNums = !game.showMoveNums;
+        syncToggleUI();
+        renderBoard();
+      });
+
+      document.getElementById('toggleCoords').addEventListener('click', () => {
+        game.showCoords = !game.showCoords;
+        syncToggleUI();
+        resizeCanvas();
+      });
+
+      // تغییر تم
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        game.themeIdx = (game.themeIdx + 1) % THEMES.length;
+        const nextTheme = THEMES[game.themeIdx];
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        woodPatternCanvas = null;
+        resizeCanvas();
+        showToast(THEME_LABELS[nextTheme]);
+      });
+
+      // صدا
+      document.getElementById('btnSound').addEventListener('click', e => {
+        sfx.enabled = !sfx.enabled;
+        e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
+        showToast(sfx.enabled ? 'صدای مهره فعال شد' : 'صدا بی‌صدا شد');
+      });
+
+      // دکمه‌های کنترل اصلی بازی
+      document.getElementById('btnHint').addEventListener('click', requestSmartHint);
+      document.getElementById('btnPass').addEventListener('click', () => executePlay(-1, false));
+      document.getElementById('btnUndo').addEventListener('click', performUndo);
+      document.getElementById('btnTerritory').addEventListener('click', () => {
+        game.showTerritory = !game.showTerritory;
+        updateHUD();
+        renderBoard();
+        showToast(game.showTerritory ? 'نمایش زنده نقشه قلمرو روشن شد' : 'نمایش نقشه قلمرو خاموش شد');
+      });
+
+      document.getElementById('btnResignOrScore').addEventListener('click', () => {
+        if (game.phase !== 'PLAYING' || game.aiBusy) return;
+        const loser = game.mode === 'ai' ? game.humanColor : game.turn;
+        finalizeMatchResult(loser);
+      });
+
+      // بنر مرحله شمارش
+      document.getElementById('btnFinalizeScore').addEventListener('click', () => finalizeMatchResult(null));
+      document.getElementById('btnResumePlay').addEventListener('click', () => {
+        game.phase = 'PLAYING';
+        game.deadMask = null;
+        game.consecutivePasses = 0;
+        document.getElementById('scoringBanner').classList.remove('visible');
+        updateHUD();
+        renderBoard();
+        maybeTriggerAI();
+      });
+
+      // مودال نتیجه
+      document.getElementById('closeResultModal').addEventListener('click', () => {
+        document.getElementById('modalResult').classList.remove('open');
+      });
+      document.getElementById('btnReviewBoardAfterEnd').addEventListener('click', () => {
+        document.getElementById('modalResult').classList.remove('open');
+      });
+      document.getElementById('btnPlayAgainModal').addEventListener('click', () => {
+        document.getElementById('modalResult').classList.remove('open');
+        openNewGameModal();
+      });
+
+      // مودال بازی جدید
+      const modalNewGame = document.getElementById('modalNewGame');
+      const draftConfig = { size: 9, mode: 'ai', aiLevel: 2, humanColor: 1, handicap: 0 };
+
+      function bindOptionGroup(containerId, attrName, onSelect) {
+        const container = document.getElementById(containerId);
+        const items = container.querySelectorAll('[data-' + attrName + ']');
+        items.forEach(item => {
+          item.addEventListener('click', () => {
+            items.forEach(el => el.classList.remove('selected'));
+            item.classList.add('selected');
+            onSelect(item.getAttribute('data-' + attrName));
+          });
+        });
+      }
+
+      bindOptionGroup('optBoardSize', 'size', v => { draftConfig.size = Number(v); });
+      bindOptionGroup('optGameMode', 'mode', v => {
+        draftConfig.mode = v;
+        const isAI = v === 'ai';
+        document.getElementById('aiSettingsSection').style.display = isAI ? 'flex' : 'none';
+        document.getElementById('colorSettingsSection').style.display = isAI ? 'flex' : 'none';
+      });
+      bindOptionGroup('optDifficulty', 'level', v => { draftConfig.aiLevel = Number(v); });
+      bindOptionGroup('optPlayerColor', 'color', v => { draftConfig.humanColor = Number(v); });
+      bindOptionGroup('optHandicap', 'handicap', v => { draftConfig.handicap = Number(v); });
+
+      function openNewGameModal() {
+        modalNewGame.classList.add('open');
+      }
+      document.getElementById('btnNewGame').addEventListener('click', openNewGameModal);
+      document.getElementById('closeNewGameModal').addEventListener('click', () => modalNewGame.classList.remove('open'));
+      document.getElementById('cancelNewGameBtn').addEventListener('click', () => modalNewGame.classList.remove('open'));
+      document.getElementById('startNewGameBtn').addEventListener('click', () => {
+        modalNewGame.classList.remove('open');
+        startNewMatch(draftConfig);
+      });
+
+      // مودال آموزش تعاملی
+      const modalTutorial = document.getElementById('modalTutorial');
+      const puzzles = setupInteractivePuzzles();
+      let currentTutTab = 0;
+
+      function setTutorialTab(idx) {
+        currentTutTab = Math.max(0, Math.min(4, idx));
+        document.querySelectorAll('.tut-tab').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.tab) === currentTutTab);
+        });
+        document.querySelectorAll('.tut-pane').forEach(pane => {
+          pane.classList.toggle('active', Number(pane.dataset.pane) === currentTutTab);
+        });
+        document.getElementById('prevTutBtn').disabled = currentTutTab === 0;
+        document.getElementById('nextTutBtn').textContent = currentTutTab === 4 ? 'بستن و شروع بازی ✓' : 'بعدی ←';
+
+        if (currentTutTab === 2) puzzles.resetCapPuzzle();
+        if (currentTutTab === 3) puzzles.resetEyePuzzle();
+      }
+
+      document.querySelectorAll('.tut-tab').forEach(btn => {
+        btn.addEventListener('click', () => setTutorialTab(Number(btn.dataset.tab)));
+      });
+      document.getElementById('prevTutBtn').addEventListener('click', () => setTutorialTab(currentTutTab - 1));
+      document.getElementById('nextTutBtn').addEventListener('click', () => {
+        if (currentTutTab === 4) modalTutorial.classList.remove('open');
+        else setTutorialTab(currentTutTab + 1);
+      });
+
+      document.getElementById('btnTutorial').addEventListener('click', () => {
+        setTutorialTab(0);
+        modalTutorial.classList.add('open');
+      });
+      document.getElementById('closeTutorialModal').addEventListener('click', () => modalTutorial.classList.remove('open'));
+
+      // بستن مودال‌ها با کلیک روی پس‌زمینه یا کلید Escape
+      [modalNewGame, modalTutorial, document.getElementById('modalResult')].forEach(backdrop => {
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          modalNewGame.classList.remove('open');
+          modalTutorial.classList.remove('open');
+          document.getElementById('modalResult').classList.remove('open');
+          hideTouchConfirm();
+          renderBoard();
+        }
+      });
+
+      // مدیریت واکنش‌گرایی زنده هنگام چرخش گوشی یا تغییر سایز پنجره
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeCanvas, 60);
+      });
+
+      // راه‌اندازی اولیه
+      syncToggleUI();
+      startNewMatch({ size: 9, mode: 'ai', aiLevel: 2, humanColor: BLACK, handicap: 0 });
+    })();
+  </script>
+</body>
+</html>
